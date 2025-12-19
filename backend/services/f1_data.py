@@ -27,12 +27,59 @@ class F1DataService:
             for _, corner in circuit_info.corners.iterrows():
                 corners.append({
                     "number": int(corner['Number']),
-                    "distance": float(corner['Distance']),
+                    "distance": float(corner['Distance']) if pd.notna(corner['Distance']) else 0,
                     "letter": str(corner['Letter']) if pd.notna(corner.get('Letter')) else "",
+                    "x": float(corner['X']) if pd.notna(corner['X']) else 0,
+                    "y": float(corner['Y']) if pd.notna(corner['Y']) else 0,
+                    "angle": float(corner['Angle']) if pd.notna(corner['Angle']) else 0,
                 })
             return corners
         except Exception:
             return []
+    
+    @classmethod
+    def get_track_map(cls, year: int, round_num: int, session_type: str = 'Q') -> Dict:
+        """Get track map data including position coordinates and circuit info"""
+        session = F1DataCollector.load_session(year, round_num, session_type)
+        
+        try:
+            circuit_info = session.get_circuit_info()
+            rotation = float(circuit_info.rotation) if circuit_info.rotation else 0
+        except Exception:
+            rotation = 0
+        
+        # Get track position from fastest lap telemetry
+        try:
+            laps = session.laps
+            fastest_lap = laps.pick_fastest()
+            if fastest_lap.empty:
+                return {"error": "No lap data available"}
+            
+            pos = fastest_lap.get_pos_data()
+            if pos is None or pos.empty:
+                return {"error": "No position data available"}
+            
+            # Sample every 10th point for performance
+            sampled = pos.iloc[::10]
+            
+            track_points = []
+            for _, row in sampled.iterrows():
+                if pd.notna(row['X']) and pd.notna(row['Y']):
+                    track_points.append({
+                        "x": float(row['X']),
+                        "y": float(row['Y']),
+                    })
+            
+            # Get corners with positions
+            corners = cls.get_circuit_corners(year, round_num, session_type)
+            
+            return {
+                "track_points": track_points,
+                "corners": corners,
+                "rotation": rotation,
+            }
+        except Exception as e:
+            return {"error": str(e)}
     
     @classmethod
     def get_event_schedule(cls, year: int) -> List[Dict]:

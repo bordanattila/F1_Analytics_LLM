@@ -1,19 +1,20 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
-import { ThrottleChart, SectorChart } from '../components';
+import { ArrowLeft, MessageSquare } from 'lucide-react';
+import { ThrottleChart, SectorChart, TrackMap } from '../components';
 import {
   loadSession,
   getDrivers,
   getDriverFastestLap,
   getTelemetryComparison,
-  getCircuitCorners,
+  getTrackMap,
 } from '../services/api';
 import type {
   Driver,
   DriverLap,
   TelemetryComparison,
   Corner,
+  TrackMap as TrackMapData,
 } from '../types/f1';
 import './TelemetryDetail.css';
 
@@ -36,7 +37,9 @@ export function TelemetryDetail() {
   const [lap2, setLap2] = useState<DriverLap | null>(null);
   const [telemetry, setTelemetry] = useState<TelemetryComparison | null>(null);
   const [corners, setCorners] = useState<Corner[]>([]);
+  const [trackData, setTrackData] = useState<TrackMapData | null>(null);
   const [eventName, setEventName] = useState('');
+  const [highlightedCorner, setHighlightedCorner] = useState<number | null>(null);
 
   useEffect(() => {
     if (!year || !round || !driver1Abbr || !driver2Abbr) {
@@ -67,17 +70,21 @@ export function TelemetryDetail() {
         setDriver2(d2);
 
         // Load all data in parallel
-        const [lapData1, lapData2, telData, cornersData] = await Promise.all([
+        const [lapData1, lapData2, telData, trackMapData] = await Promise.all([
           getDriverFastestLap(year, round, sessionType, driver1Abbr),
           getDriverFastestLap(year, round, sessionType, driver2Abbr),
           getTelemetryComparison(year, round, sessionType, driver1Abbr, driver2Abbr),
-          getCircuitCorners(year, round, sessionType).catch(() => []),
+          getTrackMap(year, round, sessionType).catch(() => null),
         ]);
 
         setLap1(lapData1);
         setLap2(lapData2);
         setTelemetry(telData);
-        setCorners(cornersData);
+        
+        if (trackMapData && trackMapData.corners) {
+          setTrackData(trackMapData);
+          setCorners(trackMapData.corners);
+        }
       } catch (err) {
         console.error('Failed to load data:', err);
         setError('Failed to load telemetry data');
@@ -91,6 +98,17 @@ export function TelemetryDetail() {
 
   const handleBack = () => {
     navigate('/');
+  };
+
+  const handleOpenChat = () => {
+    const params = new URLSearchParams({
+      year: year.toString(),
+      round: round.toString(),
+      session: sessionType,
+      driver1: driver1Abbr,
+      driver2: driver2Abbr,
+    });
+    navigate(`/chat?${params.toString()}`);
   };
 
   if (isLoading) {
@@ -155,7 +173,29 @@ export function TelemetryDetail() {
 
       {/* Content */}
       <main className="detail-content">
-        {/* Throttle Chart */}
+        {/* Track Map and Sectors side by side */}
+        <div className="detail-grid">
+          {/* Track Map */}
+          {trackData && (
+            <TrackMap
+              trackData={trackData}
+              highlightedCorner={highlightedCorner}
+              onCornerHover={setHighlightedCorner}
+            />
+          )}
+
+          {/* Sector Chart */}
+          {driver1 && driver2 && (
+              <SectorChart
+              driver1={driver1}
+              driver2={driver2}
+              lap1={lap1}
+              lap2={lap2}
+              />
+            )}
+            </div>
+
+        {/* Throttle Chart - Full Width */}
         {telemetry && driver1 && driver2 && (
           <ThrottleChart
             data={telemetry}
@@ -165,17 +205,12 @@ export function TelemetryDetail() {
           />
         )}
 
-        {/* Sector Chart */}
-        {driver1 && driver2 && (
-          <SectorChart
-            driver1={driver1}
-            driver2={driver2}
-            lap1={lap1}
-            lap2={lap2}
-          />
-        )}
+        {/* AI Analysis Button */}
+        <button className="ai-chat-btn" onClick={handleOpenChat}>
+          <MessageSquare size={20} />
+          Ask AI for Analysis
+        </button>
       </main>
     </div>
   );
 }
-

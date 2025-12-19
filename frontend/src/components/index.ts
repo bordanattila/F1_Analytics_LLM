@@ -5,4 +5,5 @@ export { TelemetryChart } from './TelemetryChart';
 export { SpeedChart } from './SpeedChart';
 export { ThrottleChart } from './ThrottleChart';
 export { SectorChart } from './SectorChart';
+export { TrackMap } from './TrackMap';
 

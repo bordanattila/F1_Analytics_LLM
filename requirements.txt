@@ -14,3 +14,9 @@ fastapi
 uvicorn[standard]
 pydantic
 python-multipart
+
+# LLM - LangChain
+langchain
+langchain-community
+langchain-ollama
+langchain-aws

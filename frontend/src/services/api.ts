@@ -8,6 +8,9 @@ import type {
   TelemetryComparison,
   SessionInfo,
   Corner,
+  TrackMap,
+  ChatMessage,
+  ChatStatus,
 } from '../types/f1';
 
 const API_BASE = 'http://localhost:8000/api';
@@ -102,6 +105,42 @@ export const getCircuitCorners = async (
   const response = await api.get<Corner[]>('/telemetry/corners', {
     params: { year, round, session_type: sessionType },
   });
+  return response.data;
+};
+
+export const getTrackMap = async (
+  year: number,
+  round: number,
+  sessionType: string
+): Promise<TrackMap> => {
+  const response = await api.get<TrackMap>('/telemetry/track-map', {
+    params: { year, round, session_type: sessionType },
+  });
+  return response.data;
+};
+
+// Chat
+export const sendChatMessage = async (
+  messages: ChatMessage[],
+  year: number,
+  round: number,
+  sessionType: string,
+  driver1: string,
+  driver2: string
+): Promise<string> => {
+  const response = await api.post<{ response: string }>('/chat/', {
+    messages,
+    year,
+    round,
+    session_type: sessionType,
+    driver1,
+    driver2,
+  });
+  return response.data.response;
+};
+
+export const getChatStatus = async (): Promise<ChatStatus> => {
+  const response = await api.get<ChatStatus>('/chat/status');
   return response.data;
 };
 

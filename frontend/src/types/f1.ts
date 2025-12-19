@@ -78,6 +78,20 @@ export interface Corner {
   number: number;
   distance: number;
   letter: string;
+  x: number;
+  y: number;
+  angle: number;
+}
+
+export interface TrackPoint {
+  x: number;
+  y: number;
+}
+
+export interface TrackMap {
+  track_points: TrackPoint[];
+  corners: Corner[];
+  rotation: number;
 }
 
 export interface SessionInfo {
@@ -93,5 +107,17 @@ export interface SelectedSession {
   round: number;
   sessionType: string;
   eventName: string;
+}
+
+// Chat types
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface ChatStatus {
+  provider: string;
+  configured: boolean;
+  message: string;
 }
 

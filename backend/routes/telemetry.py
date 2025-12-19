@@ -29,6 +29,24 @@ async def get_circuit_corners(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@router.get("/track-map")
+async def get_track_map(
+    year: int = Query(..., description="Year"),
+    round: int = Query(..., description="Round number"),
+    session_type: str = Query("Q", description="Session type"),
+):
+    """Get track map with position data and corners"""
+    try:
+        track_data = F1DataService.get_track_map(year, round, session_type)
+        if "error" in track_data:
+            raise HTTPException(status_code=404, detail=track_data["error"])
+        return track_data
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @router.get("/compare")
 async def compare_telemetry(
     year: int = Query(..., description="Year"),

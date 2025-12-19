@@ -85,6 +85,44 @@
   margin: 0 auto;
 }
 
+/* Grid layout for track map and sectors */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 1000px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* AI Chat Button */
+.ai-chat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  background: linear-gradient(135deg, #1a1a2e 0%, #0f0f1a 100%);
+  border: 2px solid #e10600;
+  border-radius: 12px;
+  color: #fff;
+  padding: 18px 32px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 8px;
+}
+
+.ai-chat-btn:hover {
+  background: linear-gradient(135deg, #e10600 0%, #b30500 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 25px rgba(225, 6, 0, 0.5);
+}
+
 /* Loading */
 .detail-loading {
   display: flex;
