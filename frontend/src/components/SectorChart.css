@@ -1,0 +1,50 @@
+.sector-chart {
+  background: linear-gradient(145deg, #1a1a2e 0%, #12121f 100%);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.chart-title {
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 16px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-title .icon {
+  font-size: 1.2rem;
+}
+
+.sector-summary {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sector-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 12px 24px;
+  border-radius: 8px;
+}
+
+.sector-num {
+  color: #666;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.sector-winner {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+

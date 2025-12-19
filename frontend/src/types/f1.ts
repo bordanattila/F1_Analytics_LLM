@@ -1,0 +1,91 @@
+// F1 Data Types
+
+export interface Event {
+  round: number;
+  country: string;
+  location: string;
+  event_name: string;
+  event_date: string;
+}
+
+export interface SessionType {
+  code: string;
+  name: string;
+}
+
+export interface Driver {
+  driver_number: string;
+  broadcast_name: string;
+  abbreviation: string;
+  driver_id: string;
+  team_name: string;
+  team_color: string;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+  headshot_url: string;
+  country_code: string;
+  position: number;
+}
+
+export interface DriverLap {
+  driver: string;
+  lap_time: string;
+  lap_time_seconds: number | null;
+  lap_number: number;
+  sector1_time: number | null;
+  sector2_time: number | null;
+  sector3_time: number | null;
+  speed_i1: number | null;
+  speed_i2: number | null;
+  speed_fl: number | null;
+  speed_st: number | null;
+  compound: string;
+}
+
+export interface DriverStats {
+  full_throttle: number;
+  heavy_braking: number;
+  cornering: number;
+}
+
+export interface TelemetryPoint {
+  distance: number;
+  speed: number;
+  throttle: number;
+  brake: boolean;
+  gear: number;
+  rpm: number;
+  drs: number;
+}
+
+export interface DeltaPoint {
+  distance: number;
+  delta: number;
+  cumulative_delta: number;
+}
+
+export interface TelemetryComparison {
+  driver1: string;
+  driver2: string;
+  telemetry1: TelemetryPoint[];
+  telemetry2: TelemetryPoint[];
+  delta: DeltaPoint[];
+  total_distance: number;
+}
+
+export interface SessionInfo {
+  status: string;
+  event: string;
+  session: string;
+  date: string;
+}
+
+// Selected session state
+export interface SelectedSession {
+  year: number;
+  round: number;
+  sessionType: string;
+  eventName: string;
+}
+

@@ -1,0 +1,56 @@
+.telemetry-charts {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.chart-container {
+  background: linear-gradient(145deg, #1a1a2e 0%, #12121f 100%);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.chart-title {
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 16px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-title::before {
+  content: '📊';
+}
+
+/* Recharts customization */
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line {
+  stroke: #2a2a3e;
+}
+
+.recharts-legend-item-text {
+  color: #fff !important;
+}
+
+.recharts-tooltip-wrapper {
+  z-index: 1000;
+}
+
+.delta-legend {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+
+.delta-legend .faster {
+  color: #00ff00;
+}
+
+.delta-legend .slower {
+  color: #ff4444;
+}
+

@@ -1,0 +1,71 @@
+.driver-selector {
+  background: linear-gradient(145deg, #1a1a2e 0%, #12121f 100%);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.selector-heading {
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 16px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.driver-selects {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.driver-select-group {
+  flex: 1;
+}
+
+.driver-select-group label {
+  display: block;
+  color: #666;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.driver-select-group select {
+  width: 100%;
+  background: #0d0d15;
+  border: 2px solid #333;
+  border-radius: 8px;
+  color: #fff;
+  padding: 12px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.driver-select-group select:hover:not(:disabled) {
+  border-color: #555;
+}
+
+.driver-select-group select:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+}
+
+.driver-select-group select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.vs-badge {
+  background: linear-gradient(135deg, #e10600 0%, #b30500 100%);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-top: 20px;
+}
+

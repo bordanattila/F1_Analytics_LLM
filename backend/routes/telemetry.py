@@ -1,0 +1,30 @@
+"""
+Telemetry-related API routes
+"""
+from fastapi import APIRouter, HTTPException, Query
+from backend.services.f1_data import F1DataService
+
+router = APIRouter()
+
+
+@router.get("/compare")
+async def compare_telemetry(
+    year: int = Query(..., description="Year"),
+    round: int = Query(..., description="Round number"),
+    session_type: str = Query("Q", description="Session type"),
+    driver1: str = Query(..., description="First driver abbreviation"),
+    driver2: str = Query(..., description="Second driver abbreviation")
+):
+    """Compare telemetry between two drivers"""
+    try:
+        comparison = F1DataService.get_telemetry_comparison(
+            year, round, session_type, driver1, driver2
+        )
+        if "error" in comparison:
+            raise HTTPException(status_code=404, detail=comparison["error"])
+        return comparison
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
