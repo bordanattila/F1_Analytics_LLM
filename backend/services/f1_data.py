@@ -18,6 +18,23 @@ class F1DataService:
         return F1DataCollector.load_session(year, round_num, session_type)
     
     @classmethod
+    def get_circuit_corners(cls, year: int, round_num: int, session_type: str = 'Q') -> List[Dict]:
+        """Get corner/turn positions for the circuit"""
+        session = F1DataCollector.load_session(year, round_num, session_type)
+        try:
+            circuit_info = session.get_circuit_info()
+            corners = []
+            for _, corner in circuit_info.corners.iterrows():
+                corners.append({
+                    "number": int(corner['Number']),
+                    "distance": float(corner['Distance']),
+                    "letter": str(corner['Letter']) if pd.notna(corner.get('Letter')) else "",
+                })
+            return corners
+        except Exception:
+            return []
+    
+    @classmethod
     def get_event_schedule(cls, year: int) -> List[Dict]:
         """Get the event schedule for a year"""
         schedule = F1DataCollector.get_event_schedule(year)

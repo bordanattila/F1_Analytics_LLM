@@ -13,18 +13,46 @@ import {
   ComposedChart,
   Bar,
 } from 'recharts';
-import type { TelemetryComparison, Driver } from '../types/f1';
+import type { TelemetryComparison, Driver, Corner } from '../types/f1';
 import './TelemetryChart.css';
 
 interface Props {
   data: TelemetryComparison;
   driver1: Driver;
   driver2: Driver;
+  corners: Corner[];
 }
 
-export function TelemetryChart({ data, driver1, driver2 }: Props) {
+// Custom tick component that renders turn labels
+const TurnTick = ({ x, y, payload, corners }: any) => {
+  const corner = corners.find((c: Corner) => c.distance === payload.value);
+  if (!corner) return null;
+  
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text
+        x={0}
+        y={0}
+        dy={16}
+        textAnchor="middle"
+        fill="#e10600"
+        fontSize={11}
+        fontWeight="bold"
+      >
+        T{corner.number}
+      </text>
+    </g>
+  );
+};
+
+export function TelemetryChart({ data, driver1, driver2, corners }: Props) {
+  const sameTeam = driver1.team_name === driver2.team_name;
   const color1 = `#${driver1.team_color}`;
-  const color2 = `#${driver2.team_color}`;
+  // Use contrasting color for second driver if same team
+  const color2 = sameTeam ? '#F5E050' : `#${driver2.team_color}`;
+
+  // Get the max distance from telemetry data
+  const maxDistance = data.total_distance;
 
   // Combine telemetry data for charting
   const speedData = data.telemetry1.map((t1, i) => ({
@@ -40,8 +68,6 @@ export function TelemetryChart({ data, driver1, driver2 }: Props) {
     distance: t1.distance,
     [`${driver1.abbreviation}_throttle`]: t1.throttle,
     [`${driver2.abbreviation}_throttle`]: data.telemetry2[i]?.throttle || 0,
-    [`${driver1.abbreviation}_brake`]: t1.brake ? 100 : 0,
-    [`${driver2.abbreviation}_brake`]: data.telemetry2[i]?.brake ? 100 : 0,
   }));
 
   const sampledThrottleData = throttleData.filter((_, i) => i % 5 === 0);
@@ -55,30 +81,60 @@ export function TelemetryChart({ data, driver1, driver2 }: Props) {
              (data.telemetry2.find((t) => t.distance === d.distance)?.speed || 0),
     }));
 
+  // Get corner distances for ticks - filter to only corners within our data range
+  const validCorners = corners.filter(c => c.distance <= maxDistance);
+  const cornerTicks = validCorners.map(c => c.distance);
+
+  // Format distance for tooltip
+  const formatTooltipLabel = (distance: number) => {
+    const corner = corners.find(c => Math.abs(c.distance - distance) < 50);
+    if (corner) {
+      return `Turn ${corner.number}${corner.letter || ''} (${Math.round(distance)}m)`;
+    }
+    return `${Math.round(distance)}m`;
+  };
+
+  // Common XAxis props for turn-aligned axis
+  const xAxisProps = {
+    dataKey: "distance" as const,
+    type: "number" as const,
+    domain: [0, maxDistance],
+    stroke: "#666",
+    ticks: cornerTicks,
+    tick: (props: any) => <TurnTick {...props} corners={validCorners} />,
+    tickLine: { stroke: '#e10600' },
+    axisLine: { stroke: '#444' },
+  };
+
   return (
     <div className="telemetry-charts">
       {/* Speed Comparison */}
       <div className="chart-container">
         <h3 className="chart-title">Speed Comparison</h3>
         <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={sampledSpeedData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+          <LineChart data={sampledSpeedData} margin={{ top: 10, right: 30, left: 10, bottom: 25 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-            <XAxis
-              dataKey="distance"
-              stroke="#666"
-              tickFormatter={(v) => `${(v / 1000).toFixed(1)}km`}
-            />
-            <YAxis stroke="#666" domain={['auto', 'auto']} />
+            <XAxis {...xAxisProps} />
+            <YAxis stroke="#666" domain={['auto', 'auto']} unit=" km/h" />
             <Tooltip
               contentStyle={{
                 backgroundColor: '#1a1a2e',
                 border: '1px solid #333',
                 borderRadius: '8px',
               }}
-              labelFormatter={(v) => `${v}m`}
+              labelFormatter={formatTooltipLabel}
               formatter={(value) => [`${Number(value).toFixed(0)} km/h`]}
             />
             <Legend />
+            {/* Corner reference lines with labels */}
+            {validCorners.map((corner) => (
+              <ReferenceLine
+                key={corner.number}
+                x={corner.distance}
+                stroke="#e1060033"
+                strokeWidth={1}
+              />
+            ))}
             <Line
               type="monotone"
               dataKey={driver1.abbreviation}
@@ -103,20 +159,17 @@ export function TelemetryChart({ data, driver1, driver2 }: Props) {
       <div className="chart-container">
         <h3 className="chart-title">Speed Delta ({driver1.abbreviation} vs {driver2.abbreviation})</h3>
         <ResponsiveContainer width="100%" height={200}>
-          <ComposedChart data={deltaData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+          <ComposedChart data={deltaData} margin={{ top: 10, right: 30, left: 10, bottom: 25 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-            <XAxis
-              dataKey="distance"
-              stroke="#666"
-              tickFormatter={(v) => `${(v / 1000).toFixed(1)}km`}
-            />
-            <YAxis stroke="#666" />
+            <XAxis {...xAxisProps} />
+            <YAxis stroke="#666" unit=" km/h" />
             <Tooltip
               contentStyle={{
                 backgroundColor: '#1a1a2e',
                 border: '1px solid #333',
                 borderRadius: '8px',
               }}
+              labelFormatter={formatTooltipLabel}
               formatter={(value) => {
                 const v = Number(value);
                 return [
@@ -126,6 +179,15 @@ export function TelemetryChart({ data, driver1, driver2 }: Props) {
               }}
             />
             <ReferenceLine y={0} stroke="#666" strokeDasharray="3 3" />
+            {/* Corner reference lines */}
+            {validCorners.map((corner) => (
+              <ReferenceLine
+                key={corner.number}
+                x={corner.distance}
+                stroke="#e1060033"
+                strokeWidth={1}
+              />
+            ))}
             <Bar
               dataKey="delta"
               fill="#666"
@@ -153,27 +215,33 @@ export function TelemetryChart({ data, driver1, driver2 }: Props) {
         </div>
       </div>
 
-      {/* Throttle & Brake */}
+      {/* Throttle Application */}
       <div className="chart-container">
-        <h3 className="chart-title">Throttle & Brake</h3>
+        <h3 className="chart-title">Throttle Application</h3>
         <ResponsiveContainer width="100%" height={250}>
-          <AreaChart data={sampledThrottleData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+          <AreaChart data={sampledThrottleData} margin={{ top: 10, right: 30, left: 10, bottom: 25 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-            <XAxis
-              dataKey="distance"
-              stroke="#666"
-              tickFormatter={(v) => `${(v / 1000).toFixed(1)}km`}
-            />
-            <YAxis stroke="#666" domain={[0, 105]} />
+            <XAxis {...xAxisProps} />
+            <YAxis stroke="#666" domain={[0, 105]} unit="%" />
             <Tooltip
               contentStyle={{
                 backgroundColor: '#1a1a2e',
                 border: '1px solid #333',
                 borderRadius: '8px',
               }}
+              labelFormatter={formatTooltipLabel}
               formatter={(value, name) => [`${Number(value).toFixed(0)}%`, String(name)]}
             />
             <Legend />
+            {/* Corner reference lines */}
+            {validCorners.map((corner) => (
+              <ReferenceLine
+                key={corner.number}
+                x={corner.distance}
+                stroke="#e1060033"
+                strokeWidth={1}
+              />
+            ))}
             <Area
               type="monotone"
               dataKey={`${driver1.abbreviation}_throttle`}
@@ -198,4 +266,3 @@ export function TelemetryChart({ data, driver1, driver2 }: Props) {
     </div>
   );
 }
-

@@ -7,6 +7,7 @@ import type {
   DriverStats,
   TelemetryComparison,
   SessionInfo,
+  Corner,
 } from '../types/f1';
 
 const API_BASE = 'http://localhost:8000/api';
@@ -89,6 +90,17 @@ export const getTelemetryComparison = async (
 ): Promise<TelemetryComparison> => {
   const response = await api.get<TelemetryComparison>('/telemetry/compare', {
     params: { year, round, session_type: sessionType, driver1, driver2 },
+  });
+  return response.data;
+};
+
+export const getCircuitCorners = async (
+  year: number,
+  round: number,
+  sessionType: string
+): Promise<Corner[]> => {
+  const response = await api.get<Corner[]>('/telemetry/corners', {
+    params: { year, round, session_type: sessionType },
   });
   return response.data;
 };

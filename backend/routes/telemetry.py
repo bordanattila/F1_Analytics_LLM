@@ -2,9 +2,31 @@
 Telemetry-related API routes
 """
 from fastapi import APIRouter, HTTPException, Query
+from typing import List
+from pydantic import BaseModel
 from backend.services.f1_data import F1DataService
 
 router = APIRouter()
+
+
+class CornerResponse(BaseModel):
+    number: int
+    distance: float
+    letter: str
+
+
+@router.get("/corners", response_model=List[CornerResponse])
+async def get_circuit_corners(
+    year: int = Query(..., description="Year"),
+    round: int = Query(..., description="Round number"),
+    session_type: str = Query("Q", description="Session type"),
+):
+    """Get corner/turn positions for the circuit"""
+    try:
+        corners = F1DataService.get_circuit_corners(year, round, session_type)
+        return corners
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.get("/compare")

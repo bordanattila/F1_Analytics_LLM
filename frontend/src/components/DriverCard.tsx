@@ -7,10 +7,11 @@ interface Props {
   stats: DriverStats | null;
   gap: number | null;
   isLoading?: boolean;
+  colorOverride?: string; // Optional color override for same-team comparison
 }
 
-export function DriverCard({ driver, lap, stats, gap, isLoading }: Props) {
-  const teamColor = `#${driver.team_color}`;
+export function DriverCard({ driver, lap, stats, gap, isLoading, colorOverride }: Props) {
+  const teamColor = colorOverride || `#${driver.team_color}`;
 
   const formatGap = (gap: number | null) => {
     if (gap === null || gap === 0) return '-';

@@ -24,8 +24,10 @@ class SessionTypesResponse(BaseModel):
 @router.get("/years")
 async def get_available_years():
     """Get available years for F1 data"""
+    from datetime import datetime
+    current_year = datetime.now().year
     # FastF1 has data from 2018 onwards with telemetry
-    return {"years": list(range(2024, 2017, -1))}
+    return {"years": list(range(current_year, 2017, -1))}
 
 
 @router.get("/events/{year}", response_model=List[EventResponse])

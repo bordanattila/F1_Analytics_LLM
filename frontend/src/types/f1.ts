@@ -74,6 +74,12 @@ export interface TelemetryComparison {
   total_distance: number;
 }
 
+export interface Corner {
+  number: number;
+  distance: number;
+  letter: string;
+}
+
 export interface SessionInfo {
   status: string;
   event: string;

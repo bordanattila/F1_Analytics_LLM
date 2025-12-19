@@ -19,8 +19,10 @@ interface Props {
 }
 
 export function SectorChart({ driver1, driver2, lap1, lap2 }: Props) {
+  const sameTeam = driver1.team_name === driver2.team_name;
   const color1 = `#${driver1.team_color}`;
-  const color2 = `#${driver2.team_color}`;
+  // Use contrasting color for second driver if same team
+  const color2 = sameTeam ? '#F5E050' : `#${driver2.team_color}`;
 
   const data = [
     {
