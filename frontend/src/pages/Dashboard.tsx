@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import {
   SessionSelector,
@@ -14,6 +14,7 @@ import {
   getDriverStats,
   getTelemetryComparison,
   getCircuitCorners,
+  getEvents,
 } from '../services/api';
 import type {
   Driver,
@@ -27,6 +28,8 @@ import './Dashboard.css';
 
 export function Dashboard() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialLoadDone = useRef(false);
   
   // Session state
   const [selectedSession, setSelectedSession] = useState<SelectedSession | null>(null);
@@ -46,6 +49,76 @@ export function Dashboard() {
   const [telemetry, setTelemetry] = useState<TelemetryComparison | null>(null);
   const [corners, setCorners] = useState<Corner[]>([]);
   const [isLoadingComparison, setIsLoadingComparison] = useState(false);
+
+  // Restore state from URL params on mount
+  useEffect(() => {
+    if (initialLoadDone.current) return;
+    
+    const year = parseInt(searchParams.get('year') || '0');
+    const round = parseInt(searchParams.get('round') || '0');
+    const sessionType = searchParams.get('session') || '';
+    const driver1Abbr = searchParams.get('driver1') || '';
+    const driver2Abbr = searchParams.get('driver2') || '';
+
+    if (year && round && sessionType) {
+      initialLoadDone.current = true;
+      
+      // Restore the session
+      const restoreSession = async () => {
+        setIsLoadingSession(true);
+        
+        try {
+          // Get event name
+          const events = await getEvents(year);
+          const event = events.find(e => e.round === round);
+          const eventName = event?.event_name || 'Unknown Event';
+
+          await loadSession(year, round, sessionType);
+          const driversData = await getDrivers(year, round, sessionType);
+          
+          setSelectedSession({ year, round, sessionType, eventName });
+          setDrivers(driversData);
+          setSessionLoaded(true);
+
+          // Fetch circuit corners
+          try {
+            const cornersData = await getCircuitCorners(year, round, sessionType);
+            setCorners(cornersData);
+          } catch {
+            setCorners([]);
+          }
+
+          // Restore selected drivers
+          if (driver1Abbr && driver2Abbr) {
+            const d1 = driversData.find(d => d.abbreviation === driver1Abbr);
+            const d2 = driversData.find(d => d.abbreviation === driver2Abbr);
+            if (d1) setDriver1(d1);
+            if (d2) setDriver2(d2);
+          } else if (driversData.length >= 2) {
+            setDriver1(driversData[0]);
+            setDriver2(driversData[1]);
+          }
+        } catch (error) {
+          console.error('Failed to restore session:', error);
+        } finally {
+          setIsLoadingSession(false);
+        }
+      };
+
+      restoreSession();
+    }
+  }, [searchParams]);
+
+  // Update URL when state changes
+  const updateUrl = (session: SelectedSession, d1?: Driver | null, d2?: Driver | null) => {
+    const params = new URLSearchParams();
+    params.set('year', session.year.toString());
+    params.set('round', session.round.toString());
+    params.set('session', session.sessionType);
+    if (d1) params.set('driver1', d1.abbreviation);
+    if (d2) params.set('driver2', d2.abbreviation);
+    setSearchParams(params, { replace: true });
+  };
 
   // Load session
   const handleSessionSelect = async (session: SelectedSession) => {
@@ -76,12 +149,30 @@ export function Dashboard() {
       if (driversData.length >= 2) {
         setDriver1(driversData[0]);
         setDriver2(driversData[1]);
+        updateUrl(session, driversData[0], driversData[1]);
+      } else {
+        updateUrl(session);
       }
     } catch (error) {
       console.error('Failed to load session:', error);
       alert('Failed to load session. Please try again.');
     } finally {
       setIsLoadingSession(false);
+    }
+  };
+
+  // Handle driver selection with URL update
+  const handleDriver1Change = (driver: Driver | null) => {
+    setDriver1(driver);
+    if (selectedSession) {
+      updateUrl(selectedSession, driver, driver2);
+    }
+  };
+
+  const handleDriver2Change = (driver: Driver | null) => {
+    setDriver2(driver);
+    if (selectedSession) {
+      updateUrl(selectedSession, driver1, driver);
     }
   };
 
@@ -177,8 +268,8 @@ export function Dashboard() {
               drivers={drivers}
               driver1={driver1}
               driver2={driver2}
-              onDriver1Change={setDriver1}
-              onDriver2Change={setDriver2}
+              onDriver1Change={handleDriver1Change}
+              onDriver2Change={handleDriver2Change}
               disabled={isLoadingComparison}
             />
 

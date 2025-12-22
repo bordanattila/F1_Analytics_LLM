@@ -10,6 +10,7 @@ import {
   ReferenceLine,
   ComposedChart,
   Bar,
+  Area,
 } from 'recharts';
 import type { TelemetryComparison, Driver, Corner } from '../types/f1';
 import './TelemetryChart.css';
@@ -59,8 +60,23 @@ export function SpeedChart({ data, driver1, driver2, corners }: Props) {
 
   const sampledSpeedData = speedData.filter((_, i) => i % 5 === 0);
 
-  // Delta data
-  const deltaData = data.delta
+  // Cumulative delta data for the lap scoreboard
+  const cumulativeDeltaData = data.delta
+    .filter((_, i) => i % 3 === 0)
+    .map((d) => ({
+      distance: d.distance,
+      cumulative: d.cumulative_delta,
+    }));
+  
+  // Calculate symmetric Y-axis domain around 0
+  const allDeltas = cumulativeDeltaData.map(d => d.cumulative);
+  const maxAbsDelta = Math.max(Math.abs(Math.min(...allDeltas)), Math.abs(Math.max(...allDeltas)));
+  const yDomainPadding = maxAbsDelta * 0.15; // 15% padding
+  const yMin = -maxAbsDelta - yDomainPadding;
+  const yMax = maxAbsDelta + yDomainPadding;
+
+  // Speed delta data (instantaneous)
+  const speedDeltaData = data.delta
     .filter((_, i) => i % 5 === 0)
     .map((d) => ({
       distance: d.distance,
@@ -70,13 +86,24 @@ export function SpeedChart({ data, driver1, driver2, corners }: Props) {
 
   const validCorners = corners.filter(c => c.distance <= maxDistance);
   const cornerTicks = validCorners.map(c => c.distance);
+  
+  // Final delta for display
+  const finalDelta = data.delta[data.delta.length - 1]?.cumulative_delta || 0;
 
   const formatTooltipLabel = (distance: number) => {
+    // Find cumulative delta at this distance
+    const deltaPoint = data.delta.find(d => Math.abs(d.distance - distance) < 15);
+    const cumulativeDelta = deltaPoint?.cumulative_delta || 0;
+    const deltaStr = cumulativeDelta >= 0 
+      ? `+${cumulativeDelta.toFixed(3)}s` 
+      : `${cumulativeDelta.toFixed(3)}s`;
+    const deltaColor = cumulativeDelta >= 0 ? '🟢' : '🔴';
+    
     const corner = corners.find(c => Math.abs(c.distance - distance) < 50);
     if (corner) {
-      return `Turn ${corner.number}${corner.letter || ''} (${Math.round(distance)}m)`;
+      return `Turn ${corner.number}${corner.letter || ''} | Δ ${deltaColor} ${deltaStr}`;
     }
-    return `${Math.round(distance)}m`;
+    return `Δ ${deltaColor} ${deltaStr}`;
   };
 
   const xAxisProps = {
@@ -92,6 +119,93 @@ export function SpeedChart({ data, driver1, driver2, corners }: Props) {
 
   return (
     <div className="telemetry-charts">
+      {/* Cumulative Delta - The Lap Scoreboard */}
+      <div className="chart-container delta-scoreboard">
+        <div className="chart-header">
+          <h3 className="chart-title">
+            Gap Over Lap
+            <span className="chart-subtitle">
+              {driver1.abbreviation} vs {driver2.abbreviation}
+            </span>
+          </h3>
+          <div className={`final-delta ${finalDelta >= 0 ? 'ahead' : 'behind'}`}>
+            <span className="delta-label">Final Gap:</span>
+            <span className="delta-value">
+              {finalDelta >= 0 ? '+' : ''}{finalDelta.toFixed(3)}s
+            </span>
+            <span className="delta-driver">
+              {finalDelta >= 0 ? driver1.abbreviation : driver2.abbreviation} ahead
+            </span>
+          </div>
+        </div>
+        <ResponsiveContainer width="100%" height={220}>
+          <ComposedChart data={cumulativeDeltaData} margin={{ top: 20, right: 30, left: 10, bottom: 25 }}>
+            <defs>
+              <linearGradient id="splitColor" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#00ff00" stopOpacity={0.5}/>
+                <stop offset="50%" stopColor="#00ff00" stopOpacity={0.1}/>
+                <stop offset="50%" stopColor="#ff4444" stopOpacity={0.1}/>
+                <stop offset="100%" stopColor="#ff4444" stopOpacity={0.5}/>
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke="#333" />
+            <XAxis {...xAxisProps} />
+            <YAxis 
+              stroke="#666" 
+              domain={[yMin, yMax]}
+              tickFormatter={(value) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}s`}
+            />
+            <Tooltip
+              contentStyle={{
+                backgroundColor: '#1a1a2e',
+                border: '1px solid #333',
+                borderRadius: '8px',
+              }}
+              labelFormatter={(distance) => {
+                const corner = corners.find(c => Math.abs(c.distance - Number(distance)) < 50);
+                return corner ? `Turn ${corner.number}${corner.letter || ''}` : `${Math.round(Number(distance))}m`;
+              }}
+              formatter={(value) => {
+                const v = Number(value);
+                return [
+                  `${v >= 0 ? '+' : ''}${v.toFixed(3)}s`,
+                  v >= 0 ? `${driver1.abbreviation} ahead` : `${driver2.abbreviation} ahead`,
+                ];
+              }}
+            />
+            <ReferenceLine y={0} stroke="#888" strokeWidth={2} strokeDasharray="5 5" />
+            {validCorners.map((corner) => (
+              <ReferenceLine
+                key={corner.number}
+                x={corner.distance}
+                stroke="#e1060055"
+                strokeWidth={1}
+                strokeDasharray="3 3"
+              />
+            ))}
+            <Area
+              type="monotone"
+              dataKey="cumulative"
+              stroke="none"
+              fill="url(#splitColor)"
+              baseValue={0}
+            />
+            <Line
+              type="monotone"
+              dataKey="cumulative"
+              stroke="#fff"
+              strokeWidth={2.5}
+              dot={false}
+              name="Gap"
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
+        <div className="delta-legend scoreboard-legend">
+          <span className="faster">▲ Above line: {driver1.abbreviation} ahead</span>
+          <span className="slower">▼ Below line: {driver2.abbreviation} ahead</span>
+        </div>
+      </div>
+
       {/* Speed Comparison */}
       <div className="chart-container">
         <h3 className="chart-title">Speed Comparison</h3>
@@ -142,7 +256,7 @@ export function SpeedChart({ data, driver1, driver2, corners }: Props) {
       <div className="chart-container">
         <h3 className="chart-title">Speed Delta ({driver1.abbreviation} vs {driver2.abbreviation})</h3>
         <ResponsiveContainer width="100%" height={200}>
-          <ComposedChart data={deltaData} margin={{ top: 10, right: 30, left: 10, bottom: 25 }}>
+          <ComposedChart data={speedDeltaData} margin={{ top: 10, right: 30, left: 10, bottom: 25 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#333" />
             <XAxis {...xAxisProps} />
             <YAxis stroke="#666" unit=" km/h" />

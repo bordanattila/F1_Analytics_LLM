@@ -225,3 +225,165 @@ class F1DataService:
         from dataclasses import asdict
         summary = F1DataProcessor.process_session(year, round_num, session_type)
         return asdict(summary)
+    
+    @classmethod
+    def get_tyre_info(cls, year: int, round_num: int, session_type: str, driver: str) -> Optional[Dict]:
+        """Get tyre information for a driver's fastest lap"""
+        fastest = F1DataCollector.get_fastest_lap(year, round_num, session_type, driver)
+        
+        if fastest is None:
+            return None
+        
+        # Get compound and tyre life from the lap data
+        compound = str(fastest['Compound']) if pd.notna(fastest.get('Compound')) else "UNKNOWN"
+        tyre_life = int(fastest['TyreLife']) if pd.notna(fastest.get('TyreLife')) else 0
+        lap_number = int(fastest['LapNumber']) if pd.notna(fastest.get('LapNumber')) else 0
+        
+        # Determine compound color
+        compound_colors = {
+            "SOFT": "#FF3333",
+            "MEDIUM": "#FFF200", 
+            "HARD": "#EBEBEB",
+            "INTERMEDIATE": "#43B02A",
+            "WET": "#0067AD",
+        }
+        compound_color = compound_colors.get(compound.upper(), "#888888")
+        
+        return {
+            "compound": compound,
+            "compound_color": compound_color,
+            "tyre_life": tyre_life,
+            "lap_number": lap_number,
+        }
+    
+    @classmethod
+    def get_corner_analysis(cls, year: int, round_num: int, session_type: str,
+                            driver1: str, driver2: str) -> Dict:
+        """
+        Get corner-by-corner breakdown comparing two drivers.
+        Returns per-corner: delta time, entry/min/exit speeds, brake/throttle points, coast time
+        """
+        import numpy as np
+        
+        tel1 = F1DataCollector.get_lap_telemetry(year, round_num, session_type, driver1)
+        tel2 = F1DataCollector.get_lap_telemetry(year, round_num, session_type, driver2)
+        corners = cls.get_circuit_corners(year, round_num, session_type)
+        
+        if tel1 is None or tel2 is None or not corners:
+            return {"error": "Could not load data", "corners": []}
+        
+        def analyze_corner_segment(tel_df, corner_dist, prev_dist, next_dist):
+            """Analyze telemetry through a corner segment"""
+            # Define corner zone: 150m before to 100m after corner apex
+            entry_dist = max(prev_dist, corner_dist - 150)
+            exit_dist = min(next_dist, corner_dist + 100)
+            
+            segment = tel_df[(tel_df['Distance'] >= entry_dist) & (tel_df['Distance'] <= exit_dist)]
+            
+            if segment.empty:
+                return None
+            
+            # Entry speed (start of segment)
+            entry_speed = float(segment.iloc[0]['Speed']) if pd.notna(segment.iloc[0]['Speed']) else 0
+            
+            # Min speed (apex)
+            min_speed = float(segment['Speed'].min()) if not segment['Speed'].isna().all() else 0
+            min_idx = segment['Speed'].idxmin()
+            apex_distance = float(segment.loc[min_idx, 'Distance']) if pd.notna(min_idx) else corner_dist
+            
+            # Exit speed (end of segment)
+            exit_speed = float(segment.iloc[-1]['Speed']) if pd.notna(segment.iloc[-1]['Speed']) else 0
+            
+            # Brake start - first point where Brake > 0 (or throttle drops significantly)
+            braking = segment[segment['Brake'] == True] if 'Brake' in segment.columns else pd.DataFrame()
+            brake_start_dist = float(braking.iloc[0]['Distance']) if not braking.empty else None
+            
+            # Brake release - last point where brake is applied
+            brake_release_dist = float(braking.iloc[-1]['Distance']) if not braking.empty else None
+            
+            # Throttle pickup - first point after apex where throttle > 50%
+            post_apex = segment[segment['Distance'] >= apex_distance]
+            throttle_pickup = post_apex[post_apex['Throttle'] > 50]
+            throttle_pickup_dist = float(throttle_pickup.iloc[0]['Distance']) if not throttle_pickup.empty else None
+            
+            # Coast time - time where neither throttle (>20%) nor brake
+            coasting = segment[(segment['Throttle'] < 20) & (segment['Brake'] == False)]
+            if not coasting.empty and len(segment) > 1:
+                # Estimate time from distance and speed
+                coast_distances = coasting['Distance'].diff().fillna(0).sum()
+                avg_coast_speed = coasting['Speed'].mean() if not coasting['Speed'].isna().all() else 100
+                coast_time = (coast_distances / (avg_coast_speed / 3.6)) if avg_coast_speed > 0 else 0
+            else:
+                coast_time = 0
+            
+            # Calculate segment time (for delta calculation)
+            if len(segment) > 1:
+                speeds = segment['Speed'].values
+                distances = segment['Distance'].diff().fillna(10).values
+                # time = distance / speed (convert km/h to m/s)
+                segment_time = sum(d / max(s / 3.6, 1) for d, s in zip(distances, speeds))
+            else:
+                segment_time = 0
+            
+            return {
+                "entry_speed": round(entry_speed, 1),
+                "min_speed": round(min_speed, 1),
+                "exit_speed": round(exit_speed, 1),
+                "apex_distance": round(apex_distance, 0),
+                "brake_start": round(brake_start_dist, 0) if brake_start_dist else None,
+                "brake_release": round(brake_release_dist, 0) if brake_release_dist else None,
+                "throttle_pickup": round(throttle_pickup_dist, 0) if throttle_pickup_dist else None,
+                "coast_time": round(coast_time, 3),
+                "segment_time": segment_time,
+                "entry_dist": entry_dist,
+                "exit_dist": exit_dist,
+            }
+        
+        corner_data = []
+        sorted_corners = sorted(corners, key=lambda c: c['distance'])
+        max_dist = min(tel1['Distance'].max(), tel2['Distance'].max())
+        
+        for i, corner in enumerate(sorted_corners):
+            # Determine segment boundaries
+            prev_dist = sorted_corners[i-1]['distance'] if i > 0 else 0
+            next_dist = sorted_corners[i+1]['distance'] if i < len(sorted_corners) - 1 else max_dist
+            
+            analysis1 = analyze_corner_segment(tel1, corner['distance'], prev_dist, next_dist)
+            analysis2 = analyze_corner_segment(tel2, corner['distance'], prev_dist, next_dist)
+            
+            if analysis1 and analysis2:
+                # Calculate time delta through this corner
+                delta_time = analysis2['segment_time'] - analysis1['segment_time']
+                
+                corner_data.append({
+                    "corner": corner['number'],
+                    "corner_letter": corner.get('letter', ''),
+                    "distance": corner['distance'],
+                    "delta_time": round(delta_time, 3),
+                    "driver1": {
+                        "entry_speed": analysis1['entry_speed'],
+                        "min_speed": analysis1['min_speed'],
+                        "exit_speed": analysis1['exit_speed'],
+                        "brake_start": analysis1['brake_start'],
+                        "brake_release": analysis1['brake_release'],
+                        "throttle_pickup": analysis1['throttle_pickup'],
+                        "coast_time": analysis1['coast_time'],
+                    },
+                    "driver2": {
+                        "entry_speed": analysis2['entry_speed'],
+                        "min_speed": analysis2['min_speed'],
+                        "exit_speed": analysis2['exit_speed'],
+                        "brake_start": analysis2['brake_start'],
+                        "brake_release": analysis2['brake_release'],
+                        "throttle_pickup": analysis2['throttle_pickup'],
+                        "coast_time": analysis2['coast_time'],
+                    },
+                    "entry_dist": analysis1['entry_dist'],
+                    "exit_dist": analysis1['exit_dist'],
+                })
+        
+        return {
+            "corners": corner_data,
+            "driver1": driver1,
+            "driver2": driver2,
+        }

@@ -85,13 +85,21 @@ export function TelemetryChart({ data, driver1, driver2, corners }: Props) {
   const validCorners = corners.filter(c => c.distance <= maxDistance);
   const cornerTicks = validCorners.map(c => c.distance);
 
-  // Format distance for tooltip
+  // Format tooltip to show time delta instead of distance
   const formatTooltipLabel = (distance: number) => {
+    // Find cumulative delta at this distance
+    const deltaPoint = data.delta.find(d => Math.abs(d.distance - distance) < 15);
+    const cumulativeDelta = deltaPoint?.cumulative_delta || 0;
+    const deltaStr = cumulativeDelta >= 0 
+      ? `+${cumulativeDelta.toFixed(3)}s` 
+      : `${cumulativeDelta.toFixed(3)}s`;
+    const deltaColor = cumulativeDelta >= 0 ? '🟢' : '🔴';
+    
     const corner = corners.find(c => Math.abs(c.distance - distance) < 50);
     if (corner) {
-      return `Turn ${corner.number}${corner.letter || ''} (${Math.round(distance)}m)`;
+      return `Turn ${corner.number}${corner.letter || ''} | Δ ${deltaColor} ${deltaStr}`;
     }
-    return `${Math.round(distance)}m`;
+    return `Δ ${deltaColor} ${deltaStr}`;
   };
 
   // Common XAxis props for turn-aligned axis
@@ -108,52 +116,6 @@ export function TelemetryChart({ data, driver1, driver2, corners }: Props) {
 
   return (
     <div className="telemetry-charts">
-      {/* Speed Comparison */}
-      <div className="chart-container">
-        <h3 className="chart-title">Speed Comparison</h3>
-        <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={sampledSpeedData} margin={{ top: 10, right: 30, left: 10, bottom: 25 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-            <XAxis {...xAxisProps} />
-            <YAxis stroke="#666" domain={['auto', 'auto']} unit=" km/h" />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: '#1a1a2e',
-                border: '1px solid #333',
-                borderRadius: '8px',
-              }}
-              labelFormatter={formatTooltipLabel}
-              formatter={(value) => [`${Number(value).toFixed(0)} km/h`]}
-            />
-            <Legend />
-            {/* Corner reference lines with labels */}
-            {validCorners.map((corner) => (
-              <ReferenceLine
-                key={corner.number}
-                x={corner.distance}
-                stroke="#e1060033"
-                strokeWidth={1}
-              />
-            ))}
-            <Line
-              type="monotone"
-              dataKey={driver1.abbreviation}
-              stroke={color1}
-              strokeWidth={2}
-              dot={false}
-              name={driver1.abbreviation}
-            />
-            <Line
-              type="monotone"
-              dataKey={driver2.abbreviation}
-              stroke={color2}
-              strokeWidth={2}
-              dot={false}
-              name={driver2.abbreviation}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
 
       {/* Speed Delta */}
       <div className="chart-container">
@@ -263,6 +225,53 @@ export function TelemetryChart({ data, driver1, driver2, corners }: Props) {
           </AreaChart>
         </ResponsiveContainer>
       </div>
+      
+                {/* Speed Comparison */}
+                <div className="chart-container">
+                  <h3 className="chart-title">Speed Comparison</h3>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <LineChart data={sampledSpeedData} margin={{ top: 10, right: 30, left: 10, bottom: 25 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#333" />
+                      <XAxis {...xAxisProps} />
+                      <YAxis stroke="#666" domain={['auto', 'auto']} unit=" km/h" />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: '#1a1a2e',
+                          border: '1px solid #333',
+                          borderRadius: '8px',
+                        }}
+                        labelFormatter={formatTooltipLabel}
+                        formatter={(value) => [`${Number(value).toFixed(0)} km/h`]}
+                      />
+                      <Legend />
+                      {/* Corner reference lines with labels */}
+                      {validCorners.map((corner) => (
+                        <ReferenceLine
+                          key={corner.number}
+                          x={corner.distance}
+                          stroke="#e1060033"
+                          strokeWidth={1}
+                        />
+                      ))}
+                      <Line
+                        type="monotone"
+                        dataKey={driver1.abbreviation}
+                        stroke={color1}
+                        strokeWidth={2}
+                        dot={false}
+                        name={driver1.abbreviation}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey={driver2.abbreviation}
+                        stroke={color2}
+                        strokeWidth={2}
+                        dot={false}
+                        name={driver2.abbreviation}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
     </div>
   );
 }

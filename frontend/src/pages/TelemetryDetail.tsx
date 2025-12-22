@@ -1,13 +1,22 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, MessageSquare } from 'lucide-react';
-import { ThrottleChart, SectorChart, TrackMap } from '../components';
+import { 
+  SectorChart, 
+  TrackMap, 
+  TyreAge,
+  CornerTable,
+  CornerDetail,
+  InputsChart,
+} from '../components';
 import {
   loadSession,
   getDrivers,
   getDriverFastestLap,
   getTelemetryComparison,
   getTrackMap,
+  getTyreInfo,
+  getCornerAnalysis,
 } from '../services/api';
 import type {
   Driver,
@@ -15,6 +24,9 @@ import type {
   TelemetryComparison,
   Corner,
   TrackMap as TrackMapData,
+  TyreInfo,
+  CornerAnalysis,
+  CornerAnalysisData,
 } from '../types/f1';
 import './TelemetryDetail.css';
 
@@ -35,11 +47,14 @@ export function TelemetryDetail() {
   const [driver2, setDriver2] = useState<Driver | null>(null);
   const [lap1, setLap1] = useState<DriverLap | null>(null);
   const [lap2, setLap2] = useState<DriverLap | null>(null);
+  const [tyre1, setTyre1] = useState<TyreInfo | null>(null);
+  const [tyre2, setTyre2] = useState<TyreInfo | null>(null);
   const [telemetry, setTelemetry] = useState<TelemetryComparison | null>(null);
   const [corners, setCorners] = useState<Corner[]>([]);
   const [trackData, setTrackData] = useState<TrackMapData | null>(null);
+  const [cornerAnalysis, setCornerAnalysis] = useState<CornerAnalysis | null>(null);
   const [eventName, setEventName] = useState('');
-  const [highlightedCorner, setHighlightedCorner] = useState<number | null>(null);
+  const [selectedCorner, setSelectedCorner] = useState<number | null>(null);
 
   useEffect(() => {
     if (!year || !round || !driver1Abbr || !driver2Abbr) {
@@ -70,16 +85,22 @@ export function TelemetryDetail() {
         setDriver2(d2);
 
         // Load all data in parallel
-        const [lapData1, lapData2, telData, trackMapData] = await Promise.all([
+        const [lapData1, lapData2, telData, trackMapData, tyreData1, tyreData2, cornerData] = await Promise.all([
           getDriverFastestLap(year, round, sessionType, driver1Abbr),
           getDriverFastestLap(year, round, sessionType, driver2Abbr),
           getTelemetryComparison(year, round, sessionType, driver1Abbr, driver2Abbr),
           getTrackMap(year, round, sessionType).catch(() => null),
+          getTyreInfo(year, round, sessionType, driver1Abbr).catch(() => null),
+          getTyreInfo(year, round, sessionType, driver2Abbr).catch(() => null),
+          getCornerAnalysis(year, round, sessionType, driver1Abbr, driver2Abbr).catch(() => null),
         ]);
 
         setLap1(lapData1);
         setLap2(lapData2);
         setTelemetry(telData);
+        setTyre1(tyreData1);
+        setTyre2(tyreData2);
+        setCornerAnalysis(cornerData);
         
         if (trackMapData && trackMapData.corners) {
           setTrackData(trackMapData);
@@ -97,7 +118,15 @@ export function TelemetryDetail() {
   }, [year, round, sessionType, driver1Abbr, driver2Abbr]);
 
   const handleBack = () => {
-    navigate('/');
+    // Preserve state in URL when going back
+    const params = new URLSearchParams({
+      year: year.toString(),
+      round: round.toString(),
+      session: sessionType,
+      driver1: driver1Abbr,
+      driver2: driver2Abbr,
+    });
+    navigate(`/?${params.toString()}`);
   };
 
   const handleOpenChat = () => {
@@ -179,29 +208,66 @@ export function TelemetryDetail() {
           {trackData && (
             <TrackMap
               trackData={trackData}
-              highlightedCorner={highlightedCorner}
-              onCornerHover={setHighlightedCorner}
+              highlightedCorner={selectedCorner}
+              onCornerHover={setSelectedCorner}
             />
           )}
 
           {/* Sector Chart */}
           {driver1 && driver2 && (
-              <SectorChart
+            <SectorChart
               driver1={driver1}
               driver2={driver2}
               lap1={lap1}
               lap2={lap2}
-              />
-            )}
-            </div>
+            />
+          )}
+        </div>
 
-        {/* Throttle Chart - Full Width */}
+        {/* Corner Breakdown Section */}
+        {cornerAnalysis && driver1 && driver2 && (
+          <div className="corner-section">
+            <div className="corner-table-wrapper">
+              <CornerTable
+                corners={cornerAnalysis.corners}
+                driver1={driver1}
+                driver2={driver2}
+                selectedCorner={selectedCorner}
+                onCornerSelect={setSelectedCorner}
+              />
+            </div>
+            
+            {/* Corner Detail Card - shown when a corner is selected */}
+            {selectedCorner && (
+              <div className="corner-detail-wrapper">
+                <CornerDetail
+                  corner={cornerAnalysis.corners.find(c => c.corner === selectedCorner) as CornerAnalysisData}
+                  driver1={driver1}
+                  driver2={driver2}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Tyre Strategy */}
+        {driver1 && driver2 && (
+          <TyreAge
+            driver1={driver1}
+            driver2={driver2}
+            tyre1={tyre1}
+            tyre2={tyre2}
+          />
+        )}
+
+        {/* Inputs Chart (Throttle + Brake) */}
         {telemetry && driver1 && driver2 && (
-          <ThrottleChart
+          <InputsChart
             data={telemetry}
             driver1={driver1}
             driver2={driver2}
             corners={corners}
+            selectedCorner={cornerAnalysis?.corners.find(c => c.corner === selectedCorner) || null}
           />
         )}
 

@@ -1,0 +1,190 @@
+.tyre-age-section {
+  background: #1a1a1a;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.tyre-icon {
+  font-size: 1.5rem;
+}
+
+.tyre-comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.tyre-card {
+  background: #242424;
+  border-radius: 12px;
+  padding: 1.25rem;
+  border-left: 4px solid;
+  transition: transform 0.2s ease;
+}
+
+.tyre-card:hover {
+  transform: translateY(-2px);
+}
+
+.tyre-driver {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #333;
+}
+
+.driver-abbr {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-family: 'Formula1-Bold', sans-serif;
+}
+
+.driver-name {
+  color: #888;
+  font-size: 0.875rem;
+}
+
+.tyre-visual {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.tyre-compound-circle {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+}
+
+.compound-letter {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #000;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.3);
+}
+
+/* For dark compounds (Hard/Wet), use white text */
+.tyre-compound-circle[style*="#EBEBEB"] .compound-letter,
+.tyre-compound-circle[style*="#0067AD"] .compound-letter {
+  color: #000;
+}
+
+.tyre-details {
+  flex: 1;
+}
+
+.compound-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+.tyre-age {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.age-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #e10600;
+  line-height: 1;
+}
+
+.age-label {
+  font-size: 0.875rem;
+  color: #888;
+}
+
+.tyre-meta {
+  display: flex;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #333;
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.meta-label {
+  font-size: 0.75rem;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.meta-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.tyre-no-data {
+  color: #666;
+  font-style: italic;
+  padding: 1rem 0;
+}
+
+/* Legend */
+.tyre-legend {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #333;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: #888;
+}
+
+.legend-color {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .tyre-comparison {
+    grid-template-columns: 1fr;
+  }
+  
+  .tyre-legend {
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+}
+

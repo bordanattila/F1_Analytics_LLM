@@ -178,6 +178,33 @@
   cursor: pointer;
 }
 
+/* Corner Section */
+.corner-section {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 24px;
+}
+
+.corner-table-wrapper {
+  min-width: 0;
+}
+
+.corner-detail-wrapper {
+  position: sticky;
+  top: 24px;
+  height: fit-content;
+}
+
+@media (max-width: 1200px) {
+  .corner-section {
+    grid-template-columns: 1fr;
+  }
+  
+  .corner-detail-wrapper {
+    position: static;
+  }
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .detail-header {

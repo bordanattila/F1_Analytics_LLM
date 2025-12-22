@@ -121,3 +121,39 @@ export interface ChatStatus {
   message: string;
 }
 
+// Tyre types
+export interface TyreInfo {
+  compound: string;
+  compound_color: string;
+  tyre_life: number;
+  lap_number: number;
+}
+
+// Corner analysis types
+export interface CornerDriverData {
+  entry_speed: number;
+  min_speed: number;
+  exit_speed: number;
+  brake_start: number | null;
+  brake_release: number | null;
+  throttle_pickup: number | null;
+  coast_time: number;
+}
+
+export interface CornerAnalysisData {
+  corner: number;
+  corner_letter: string;
+  distance: number;
+  delta_time: number;
+  driver1: CornerDriverData;
+  driver2: CornerDriverData;
+  entry_dist: number;
+  exit_dist: number;
+}
+
+export interface CornerAnalysis {
+  corners: CornerAnalysisData[];
+  driver1: string;
+  driver2: string;
+}
+

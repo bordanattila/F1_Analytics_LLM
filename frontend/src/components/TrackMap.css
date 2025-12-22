@@ -16,8 +16,7 @@
   justify-content: center;
   align-items: center;
   min-height: 300px;
-  max-height: 400px;
-  overflow: hidden;
+  max-height: 400px
 }
 
 .track-map-svg {

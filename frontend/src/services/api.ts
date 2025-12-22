@@ -11,6 +11,8 @@ import type {
   TrackMap,
   ChatMessage,
   ChatStatus,
+  TyreInfo,
+  CornerAnalysis,
 } from '../types/f1';
 
 const API_BASE = 'http://localhost:8000/api';
@@ -115,6 +117,31 @@ export const getTrackMap = async (
 ): Promise<TrackMap> => {
   const response = await api.get<TrackMap>('/telemetry/track-map', {
     params: { year, round, session_type: sessionType },
+  });
+  return response.data;
+};
+
+export const getTyreInfo = async (
+  year: number,
+  round: number,
+  sessionType: string,
+  driver: string
+): Promise<TyreInfo> => {
+  const response = await api.get<TyreInfo>('/telemetry/tyre-info', {
+    params: { year, round, session_type: sessionType, driver },
+  });
+  return response.data;
+};
+
+export const getCornerAnalysis = async (
+  year: number,
+  round: number,
+  sessionType: string,
+  driver1: string,
+  driver2: string
+): Promise<CornerAnalysis> => {
+  const response = await api.get<CornerAnalysis>('/telemetry/corner-analysis', {
+    params: { year, round, session_type: sessionType, driver1, driver2 },
   });
   return response.data;
 };

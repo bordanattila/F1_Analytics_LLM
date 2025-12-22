@@ -9,7 +9,7 @@ import {
   Area,
   ReferenceLine,
 } from 'recharts';
-import type { TelemetryComparison, Driver, Corner } from '../types/f1';
+import type { TelemetryComparison, Driver, Corner, DeltaPoint } from '../types/f1';
 import './TelemetryChart.css';
 
 interface Props {
@@ -60,11 +60,19 @@ export function ThrottleChart({ data, driver1, driver2, corners }: Props) {
   const cornerTicks = validCorners.map(c => c.distance);
 
   const formatTooltipLabel = (distance: number) => {
+    // Find cumulative delta at this distance
+    const deltaPoint = data.delta.find((d: DeltaPoint) => Math.abs(d.distance - distance) < 15);
+    const cumulativeDelta = deltaPoint?.cumulative_delta || 0;
+    const deltaStr = cumulativeDelta >= 0 
+      ? `+${cumulativeDelta.toFixed(3)}s` 
+      : `${cumulativeDelta.toFixed(3)}s`;
+    const deltaColor = cumulativeDelta >= 0 ? '🟢' : '🔴';
+    
     const corner = corners.find(c => Math.abs(c.distance - distance) < 50);
     if (corner) {
-      return `Turn ${corner.number}${corner.letter || ''} (${Math.round(distance)}m)`;
+      return `Turn ${corner.number}${corner.letter || ''} | Δ ${deltaColor} ${deltaStr}`;
     }
-    return `${Math.round(distance)}m`;
+    return `Δ ${deltaColor} ${deltaStr}`;
   };
 
   const xAxisProps = {

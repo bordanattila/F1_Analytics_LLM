@@ -1,0 +1,207 @@
+.corner-detail {
+  background: linear-gradient(145deg, #1a1a2e 0%, #12121f 100%);
+  border-radius: 12px;
+  padding: 1.25rem;
+  border: 1px solid #333;
+}
+
+.corner-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #333;
+}
+
+.corner-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #e10600;
+}
+
+.corner-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-family: 'Formula1-Bold', sans-serif;
+}
+
+.corner-delta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.corner-delta .delta-label {
+  font-size: 0.65rem;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.corner-delta .delta-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-family: monospace;
+}
+
+.corner-delta.delta-gain .delta-value {
+  color: #00ff00;
+}
+
+.corner-delta.delta-loss .delta-value {
+  color: #ff4444;
+}
+
+/* Speed Cards */
+.speed-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.speed-card {
+  background: #0a0a12;
+  border-radius: 8px;
+  padding: 0.75rem;
+  text-align: center;
+}
+
+.speed-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-size: 0.7rem;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+.phase-icon {
+  font-weight: bold;
+}
+
+.phase-icon.entry {
+  color: #ffa500;
+}
+
+.phase-icon.exit {
+  color: #00ff00;
+}
+
+.speed-card-values {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.driver-speed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.35rem 0.5rem;
+  border-radius: 4px;
+  border-left: 2px solid;
+}
+
+.speed-abbr {
+  font-size: 0.6rem;
+  font-weight: 600;
+}
+
+.speed-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  font-family: monospace;
+}
+
+.speed-unit {
+  font-size: 0.55rem;
+  color: #666;
+}
+
+.speed-diff-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #444;
+}
+
+.speed-diff {
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-family: monospace;
+}
+
+.speed-diff.faster {
+  color: #00ff00;
+}
+
+.speed-diff.slower {
+  color: #ff4444;
+}
+
+/* Corner Metrics */
+.corner-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #333;
+}
+
+.metric-group h4 {
+  font-size: 0.7rem;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 0.5rem 0;
+}
+
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #222;
+}
+
+.metric-row:last-child {
+  border-bottom: none;
+}
+
+.metric-label {
+  font-size: 0.75rem;
+  color: #666;
+}
+
+.metric-values {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-family: monospace;
+}
+
+.metric-vs {
+  color: #444;
+  font-size: 0.65rem;
+}
+
+/* Responsive */
+@media (max-width: 500px) {
+  .speed-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .corner-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
