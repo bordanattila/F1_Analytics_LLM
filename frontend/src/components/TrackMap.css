@@ -101,3 +101,37 @@
   transform: scale(1.1);
 }
 
+/* Dominance segments */
+.dominance-segment {
+  transition: opacity 0.2s ease;
+}
+
+/* Dominance Legend */
+.dominance-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.8rem;
+}
+
+.dominance-legend .legend-label {
+  color: #888;
+}
+
+.dominance-legend .legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #fff;
+}
+
+.dominance-legend .legend-color {
+  width: 16px;
+  height: 8px;
+  border-radius: 2px;
+}
+

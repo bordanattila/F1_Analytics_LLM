@@ -205,28 +205,22 @@ export function TelemetryDetail() {
         {/* Track Map and Sectors side by side */}
         <div className="detail-grid">
           {/* Track Map */}
-          {trackData && (
+          {trackData && driver1 && driver2 && (
             <TrackMap
               trackData={trackData}
               highlightedCorner={selectedCorner}
               onCornerHover={setSelectedCorner}
+              cornerAnalysis={cornerAnalysis?.corners}
+              driver1={driver1}
+              driver2={driver2}
             />
           )}
 
-          {/* Sector Chart */}
-          {driver1 && driver2 && (
-            <SectorChart
-              driver1={driver1}
-              driver2={driver2}
-              lap1={lap1}
-              lap2={lap2}
-            />
-          )}
         </div>
 
         {/* Corner Breakdown Section */}
         {cornerAnalysis && driver1 && driver2 && (
-          <div className="corner-section">
+            <div className="corner-section">
             <div className="corner-table-wrapper">
               <CornerTable
                 corners={cornerAnalysis.corners}
@@ -234,22 +228,31 @@ export function TelemetryDetail() {
                 driver2={driver2}
                 selectedCorner={selectedCorner}
                 onCornerSelect={setSelectedCorner}
-              />
-            </div>
-            
+                />
             {/* Corner Detail Card - shown when a corner is selected */}
             {selectedCorner && (
-              <div className="corner-detail-wrapper">
+                <div className="corner-detail-wrapper">
                 <CornerDetail
                   corner={cornerAnalysis.corners.find(c => c.corner === selectedCorner) as CornerAnalysisData}
                   driver1={driver1}
                   driver2={driver2}
-                />
+                  />
               </div>
             )}
+            </div>
+            
           </div>
         )}
 
+        {/* Sector Chart */}
+        {driver1 && driver2 && (
+          <SectorChart
+            driver1={driver1}
+            driver2={driver2}
+            lap1={lap1}
+            lap2={lap2}
+          />
+        )}
         {/* Tyre Strategy */}
         {driver1 && driver2 && (
           <TyreAge
