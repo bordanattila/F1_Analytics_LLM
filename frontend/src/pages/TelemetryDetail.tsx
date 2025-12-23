@@ -6,8 +6,8 @@ import {
   TrackMap, 
   TyreAge,
   CornerTable,
-  CornerDetail,
   InputsChart,
+  InsightCards,
 } from '../components';
 import {
   loadSession,
@@ -26,7 +26,6 @@ import type {
   TrackMap as TrackMapData,
   TyreInfo,
   CornerAnalysis,
-  CornerAnalysisData,
 } from '../types/f1';
 import './TelemetryDetail.css';
 
@@ -202,7 +201,7 @@ export function TelemetryDetail() {
 
       {/* Content */}
       <main className="detail-content">
-        {/* Track Map and Sectors side by side */}
+        {/* Track Map and Insights side by side */}
         <div className="detail-grid">
           {/* Track Map */}
           {trackData && driver1 && driver2 && (
@@ -216,32 +215,27 @@ export function TelemetryDetail() {
             />
           )}
 
+          {/* Insight Cards */}
+          {driver1 && driver2 && (
+            <InsightCards
+              driver1={driver1}
+              driver2={driver2}
+              lap1={lap1}
+              lap2={lap2}
+              cornerAnalysis={cornerAnalysis?.corners}
+            />
+          )}
         </div>
 
         {/* Corner Breakdown Section */}
         {cornerAnalysis && driver1 && driver2 && (
-            <div className="corner-section">
-            <div className="corner-table-wrapper">
-              <CornerTable
-                corners={cornerAnalysis.corners}
-                driver1={driver1}
-                driver2={driver2}
-                selectedCorner={selectedCorner}
-                onCornerSelect={setSelectedCorner}
-                />
-            {/* Corner Detail Card - shown when a corner is selected */}
-            {selectedCorner && (
-                <div className="corner-detail-wrapper">
-                <CornerDetail
-                  corner={cornerAnalysis.corners.find(c => c.corner === selectedCorner) as CornerAnalysisData}
-                  driver1={driver1}
-                  driver2={driver2}
-                  />
-              </div>
-            )}
-            </div>
-            
-          </div>
+          <CornerTable
+            corners={cornerAnalysis.corners}
+            driver1={driver1}
+            driver2={driver2}
+            selectedCorner={selectedCorner}
+            onCornerSelect={setSelectedCorner}
+          />
         )}
 
         {/* Sector Chart */}

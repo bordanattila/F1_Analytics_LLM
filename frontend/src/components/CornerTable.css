@@ -30,22 +30,30 @@
   margin: 0;
 }
 
+/* Table wrapper for sticky columns */
+.corner-table-wrapper {
+  position: relative;
+  overflow: hidden;
+}
+
 .corner-table-scroll {
   overflow-x: auto;
-  max-height: 350px;
+  max-height: 500px;
   overflow-y: auto;
 }
 
 .corner-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 0.8rem;
+  min-width: 700px;
 }
 
 .corner-table thead {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 20;
 }
 
 .corner-table th {
@@ -81,8 +89,49 @@
   padding: 0.6rem 0.5rem;
   border-bottom: 1px solid #2a2a2a;
   color: #ccc;
+  background: #1a1a1a;
 }
 
+/* Sticky columns */
+.sticky-col {
+  position: sticky;
+  z-index: 10;
+  background: inherit;
+}
+
+.col-corner {
+  left: 0;
+  min-width: 70px;
+}
+
+.col-delta {
+  left: 70px;
+  min-width: 100px;
+  border-right: 1px solid #333;
+}
+
+th.col-corner,
+th.col-delta {
+  background: #242424;
+  z-index: 25;
+}
+
+td.col-corner,
+td.col-delta {
+  background: #1a1a1a;
+}
+
+.corner-row:hover td.col-corner,
+.corner-row:hover td.col-delta {
+  background: #2a2a2a;
+}
+
+.corner-row.selected td.col-corner,
+.corner-row.selected td.col-delta {
+  background: #e1060015;
+}
+
+/* Corner row styles */
 .corner-row {
   cursor: pointer;
   transition: background-color 0.15s;
@@ -92,24 +141,80 @@
   background: #2a2a2a;
 }
 
+.corner-row:hover td {
+  background: #2a2a2a;
+}
+
 .corner-row.selected {
   background: #e1060015;
-  border-left: 3px solid #e10600;
 }
 
 .corner-row.selected td {
+  background: #e1060015;
   color: #fff;
 }
 
+.corner-row.expanded td {
+  border-bottom-color: transparent;
+}
+
+/* Corner number with expand icon */
 .corner-num {
   font-weight: 700;
   color: #e10600;
   font-family: 'Formula1-Bold', monospace;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
+.expand-icon {
+  transition: transform 0.2s;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.expand-icon.rotated {
+  transform: rotate(90deg);
+  color: #e10600;
+}
+
+/* Delta cell with bar */
 .delta-cell {
   font-weight: 600;
   font-family: monospace;
+}
+
+.delta-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.delta-value {
+  white-space: nowrap;
+}
+
+.delta-bar-container {
+  width: 100%;
+  height: 4px;
+  background: #333;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.delta-bar {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.delta-bar.gain {
+  background: linear-gradient(90deg, #00ff00, #00cc00);
+}
+
+.delta-bar.loss {
+  background: linear-gradient(90deg, #ff4444, #cc0000);
 }
 
 .delta-positive {
@@ -120,6 +225,7 @@
   color: #00ff00;
 }
 
+/* Speed cells */
 .speed-cell {
   min-width: 70px;
 }
@@ -159,6 +265,135 @@
   color: #444;
 }
 
+/* Expanded row */
+.expanded-row {
+  background: #0f0f0f;
+}
+
+.expanded-row td {
+  background: #0f0f0f !important;
+  padding: 0;
+  border-bottom: 2px solid #e10600;
+}
+
+.expanded-content {
+  padding: 1rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.expanded-section {
+  padding: 0.75rem;
+  background: #1a1a1a;
+  border-radius: 8px;
+}
+
+.expanded-section h4 {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #888;
+}
+
+/* Speed/Brake cards */
+.speed-cards,
+.brake-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.speed-card,
+.brake-card {
+  background: #242424;
+  border-radius: 6px;
+  padding: 0.75rem;
+}
+
+.card-label {
+  display: block;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #666;
+  margin-bottom: 0.5rem;
+}
+
+.card-values {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-family: monospace;
+}
+
+.card-delta {
+  font-weight: 600;
+  font-size: 0.7rem;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid #333;
+}
+
+.card-delta.gain {
+  color: #00ff00;
+}
+
+.card-delta.loss {
+  color: #ff4444;
+}
+
+/* Time summary */
+.time-summary {
+  text-align: center;
+  padding: 1rem;
+}
+
+.time-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.time-verdict.gain {
+  background: rgba(0, 255, 0, 0.1);
+  border: 1px solid rgba(0, 255, 0, 0.3);
+}
+
+.time-verdict.loss {
+  background: rgba(255, 68, 68, 0.1);
+  border: 1px solid rgba(255, 68, 68, 0.3);
+}
+
+.verdict-driver {
+  font-weight: 700;
+}
+
+.verdict-text {
+  color: #888;
+}
+
+.verdict-time {
+  font-weight: 700;
+  font-family: monospace;
+}
+
+.time-verdict.gain .verdict-driver,
+.time-verdict.gain .verdict-time {
+  color: #00ff00;
+}
+
+.time-verdict.loss .verdict-driver,
+.time-verdict.loss .verdict-time {
+  color: #ff4444;
+}
+
+/* Legend */
 .table-legend {
   display: flex;
   justify-content: center;
@@ -169,8 +404,25 @@
 }
 
 .legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 0.7rem;
   color: #888;
+}
+
+.legend-bar {
+  width: 20px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.legend-bar.gain {
+  background: linear-gradient(90deg, #00ff00, #00cc00);
+}
+
+.legend-bar.loss {
+  background: linear-gradient(90deg, #ff4444, #cc0000);
 }
 
 /* Scrollbar styling */
@@ -192,3 +444,85 @@
   background: #555;
 }
 
+/* ===== COMPACT MODE (<1200px) ===== */
+@media (max-width: 1200px) {
+  .hide-compact {
+    display: none;
+  }
+  
+  .corner-table {
+    min-width: 550px;
+  }
+  
+  .expanded-content {
+    padding: 0.75rem 1rem;
+  }
+  
+  .speed-cards,
+  .brake-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile styles */
+@media (max-width: 768px) {
+  .corner-table-container {
+    padding: 0.75rem;
+  }
+  
+  .corner-table-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .corner-table {
+    min-width: 450px;
+    font-size: 0.75rem;
+  }
+  
+  .corner-table th,
+  .corner-table td {
+    padding: 0.5rem 0.4rem;
+  }
+  
+  .col-corner {
+    min-width: 60px;
+  }
+  
+  .col-delta {
+    left: 60px;
+    min-width: 85px;
+  }
+  
+  .speed-cards,
+  .brake-cards {
+    grid-template-columns: 1fr;
+  }
+  
+  .speed-card,
+  .brake-card {
+    padding: 0.5rem;
+  }
+  
+  .table-legend {
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: center;
+  }
+}
+
+/* Very small screens */
+@media (max-width: 500px) {
+  .corner-table {
+    min-width: 380px;
+  }
+  
+  .delta-content {
+    gap: 2px;
+  }
+  
+  .delta-bar-container {
+    height: 3px;
+  }
+}

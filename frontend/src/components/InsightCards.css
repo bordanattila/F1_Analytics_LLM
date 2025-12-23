@@ -1,0 +1,142 @@
+.insight-cards {
+  background: linear-gradient(145deg, #1a1a2e 0%, #12121f 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 20px;
+  height: fit-content;
+}
+
+.insight-title {
+  margin: 0 0 16px 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.insight-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.insight-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 14px 16px;
+  transition: all 0.2s ease;
+}
+
+.insight-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.insight-card.lap-delta {
+  border-left: 3px solid #e10600;
+  background: rgba(225, 6, 0, 0.05);
+}
+
+.insight-card.gain {
+  border-left: 3px solid #00d26a;
+}
+
+.insight-card.loss {
+  border-left: 3px solid #ff4757;
+}
+
+.insight-card.sector {
+  border-left: 3px solid #ffa502;
+}
+
+.insight-label {
+  font-size: 0.75rem;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.insight-icon {
+  font-size: 0.85rem;
+}
+
+.insight-value-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.insight-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  letter-spacing: -0.5px;
+}
+
+.insight-value.gain-value {
+  color: #00d26a;
+}
+
+.insight-value.loss-value {
+  color: #ff4757;
+}
+
+.insight-winner {
+  font-size: 0.8rem;
+  color: #666;
+  font-weight: 500;
+}
+
+.corner-num {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #fff;
+}
+
+.sector-badge {
+  background: linear-gradient(135deg, #ffa502, #ff7f00);
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #fff;
+}
+
+/* Responsive */
+@media (max-width: 1000px) {
+  .insight-cards {
+    order: -1;
+  }
+  
+  .insight-stack {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  
+  .insight-card.lap-delta {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 500px) {
+  .insight-stack {
+    grid-template-columns: 1fr;
+  }
+  
+  .insight-card.lap-delta {
+    grid-column: span 1;
+  }
+}
+
