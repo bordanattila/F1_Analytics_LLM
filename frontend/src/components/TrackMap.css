@@ -129,9 +129,20 @@
   color: #fff;
 }
 
-.dominance-legend .legend-color {
-  width: 16px;
-  height: 8px;
+.dominance-legend .legend-line {
+  width: 24px;
+  height: 4px;
   border-radius: 2px;
+}
+
+.dominance-legend .legend-line.solid {
+  /* Solid background color applied inline */
+}
+
+.dominance-legend .legend-line.dashed {
+  border: 2px dashed;
+  height: 4px;
+  border-radius: 0;
+  background: transparent !important;
 }
 

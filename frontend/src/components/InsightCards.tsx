@@ -56,9 +56,8 @@ export function InsightCards({
     return showSign ? `${sign}${absVal.toFixed(3)}s` : `${absVal.toFixed(3)}s`;
   };
 
-  const sameTeam = driver1.team_name === driver2.team_name;
   const color1 = `#${driver1.team_color}`;
-  const color2 = sameTeam ? '#F5E050' : `#${driver2.team_color}`;
+  const color2 = `#${driver2.team_color}`;
 
   return (
     <div className="insight-cards">

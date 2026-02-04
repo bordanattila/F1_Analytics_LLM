@@ -265,6 +265,38 @@ td.col-delta {
   color: #444;
 }
 
+/* Driver value styling for same-team differentiation */
+.driver-val {
+  font-family: monospace;
+}
+
+.driver-val.driver-a {
+  font-weight: 600;
+}
+
+.driver-val.driver-b.same-team {
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-underline-offset: 2px;
+}
+
+/* Driver chips in expanded section */
+.driver-chip {
+  border-left: 3px solid;
+  padding-left: 6px;
+  font-family: monospace;
+}
+
+.driver-chip.driver-a {
+  border-style: solid;
+  font-weight: 600;
+}
+
+.driver-chip.driver-b.same-team {
+  border-style: dashed;
+  opacity: 0.85;
+}
+
 /* Expanded row */
 .expanded-row {
   background: #0f0f0f;
@@ -272,126 +304,15 @@ td.col-delta {
 
 .expanded-row td {
   background: #0f0f0f !important;
-  padding: 0;
-  border-bottom: 2px solid #e10600;
+  padding: 1rem;
+  border-bottom: 2px solid #333;
 }
 
 .expanded-content {
-  padding: 1rem 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  /* Content is now handled by CornerExpandedPanel */
 }
 
-.expanded-section {
-  padding: 0.75rem;
-  background: #1a1a1a;
-  border-radius: 8px;
-}
-
-.expanded-section h4 {
-  margin: 0 0 0.75rem 0;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #888;
-}
-
-/* Speed/Brake cards */
-.speed-cards,
-.brake-cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
-}
-
-.speed-card,
-.brake-card {
-  background: #242424;
-  border-radius: 6px;
-  padding: 0.75rem;
-}
-
-.card-label {
-  display: block;
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #666;
-  margin-bottom: 0.5rem;
-}
-
-.card-values {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.8rem;
-  font-family: monospace;
-}
-
-.card-delta {
-  font-weight: 600;
-  font-size: 0.7rem;
-  margin-top: 4px;
-  padding-top: 4px;
-  border-top: 1px solid #333;
-}
-
-.card-delta.gain {
-  color: #00ff00;
-}
-
-.card-delta.loss {
-  color: #ff4444;
-}
-
-/* Time summary */
-.time-summary {
-  text-align: center;
-  padding: 1rem;
-}
-
-.time-verdict {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
-  font-size: 0.9rem;
-}
-
-.time-verdict.gain {
-  background: rgba(0, 255, 0, 0.1);
-  border: 1px solid rgba(0, 255, 0, 0.3);
-}
-
-.time-verdict.loss {
-  background: rgba(255, 68, 68, 0.1);
-  border: 1px solid rgba(255, 68, 68, 0.3);
-}
-
-.verdict-driver {
-  font-weight: 700;
-}
-
-.verdict-text {
-  color: #888;
-}
-
-.verdict-time {
-  font-weight: 700;
-  font-family: monospace;
-}
-
-.time-verdict.gain .verdict-driver,
-.time-verdict.gain .verdict-time {
-  color: #00ff00;
-}
-
-.time-verdict.loss .verdict-driver,
-.time-verdict.loss .verdict-time {
-  color: #ff4444;
-}
+/* Remove old expanded section styles - now handled by new component */
 
 /* Legend */
 .table-legend {
@@ -453,15 +374,6 @@ td.col-delta {
   .corner-table {
     min-width: 550px;
   }
-  
-  .expanded-content {
-    padding: 0.75rem 1rem;
-  }
-  
-  .speed-cards,
-  .brake-cards {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 /* Mobile styles */
@@ -493,16 +405,6 @@ td.col-delta {
   .col-delta {
     left: 60px;
     min-width: 85px;
-  }
-  
-  .speed-cards,
-  .brake-cards {
-    grid-template-columns: 1fr;
-  }
-  
-  .speed-card,
-  .brake-card {
-    padding: 0.5rem;
   }
   
   .table-legend {

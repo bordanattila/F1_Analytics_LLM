@@ -137,6 +137,63 @@
 .scoreboard-legend {
   border-top: 1px solid #333;
   padding-top: 12px;
+  flex-direction: row;
+  gap: 24px;
+}
+
+.scoreboard-legend .legend-driver {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: #ccc;
+}
+
+.scoreboard-legend .legend-color {
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.scoreboard-legend .legend-color.dashed {
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor,
+    currentColor 4px,
+    transparent 4px,
+    transparent 7px
+  );
+  background-color: transparent !important;
+}
+
+/* Driver chips in chart titles */
+.driver-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 12px;
+  vertical-align: middle;
+}
+
+.driver-chip {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #000;
+  border: 2px solid;
+  line-height: 1;
+}
+
+.driver-chip.dashed {
+  border-style: dashed;
+  background: transparent !important;
+}
+
+.chip-vs {
+  font-size: 0.65rem;
+  color: #666;
+  font-weight: 400;
 }
 
 /* Inputs Chart specific styles */

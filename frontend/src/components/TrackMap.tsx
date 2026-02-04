@@ -14,10 +14,21 @@ interface Props {
 export function TrackMap({ trackData, highlightedCorner, onCornerHover, cornerAnalysis, driver1, driver2 }: Props) {
   const { track_points, corners, rotation } = trackData;
   
-  // Determine colors for each driver
-  const sameTeam = driver1 && driver2 && driver1.team_name === driver2.team_name;
+  // Determine colors for each driver (always use team color)
   const color1 = driver1 ? `#${driver1.team_color}` : '#00ff00';
-  const color2 = sameTeam ? '#F5E050' : (driver2 ? `#${driver2.team_color}` : '#ff4444');
+  const color2 = driver2 ? `#${driver2.team_color}` : '#ff4444';
+  const sameTeam = driver1 && driver2 ? driver1.team_name === driver2.team_name : false;
+  
+  // Debug logging
+  if (driver1 && driver2) {
+    console.log('[TrackMap] Driver comparison:', {
+      driver1: driver1.abbreviation,
+      team1: driver1.team_name,
+      driver2: driver2.abbreviation,
+      team2: driver2.team_name,
+      sameTeam,
+    });
+  }
 
   // Calculate SVG viewBox and transform coordinates
   // Note: We invert Y-axis because SVG has Y increasing downward, 
@@ -128,7 +139,7 @@ export function TrackMap({ trackData, highlightedCorner, onCornerHover, cornerAn
       return invertedPoints.slice(start).concat(invertedPoints.slice(0, end + 1));
     };
   
-    const segments: { path: string; color: string; cornerNum: number }[] = [];
+    const segments: { path: string; color: string; cornerNum: number; isDashed: boolean }[] = [];
   
     for (let i = 0; i < n; i++) {
       const prev = cornerIndices[(i - 1 + n) % n];
@@ -161,16 +172,28 @@ export function TrackMap({ trackData, highlightedCorner, onCornerHover, cornerAn
           .join(' ');
   
         const driver1Faster = analysis.delta_time < 0;
+        const segmentColor = driver1Faster ? color1 : color2;
+        const isDashed = sameTeam && !driver1Faster; // Driver B dashed when same team
+        
         segments.push({
           path: segmentPath,
-          color: driver1Faster ? color1 : color2,
+          color: segmentColor,
           cornerNum: curr.corner.number,
+          isDashed,
         });
       }
     }
+    
+    // Debug logging
+    const dashedCount = segments.filter(s => s.isDashed).length;
+    console.log('[TrackMap] Segments created:', {
+      total: segments.length,
+      dashed: dashedCount,
+      sameTeam,
+    });
   
     return segments;
-  }, [cornerAnalysis, invertedPoints, corners, color1, color2]);
+  }, [cornerAnalysis, invertedPoints, corners, color1, color2, sameTeam]);
   
 
   if (!track_points || track_points.length === 0) {
@@ -235,6 +258,7 @@ export function TrackMap({ trackData, highlightedCorner, onCornerHover, cornerAn
               strokeWidth="200"
               strokeLinecap="round"
               strokeLinejoin="round"
+              strokeDasharray={segment.isDashed ? "400 300" : undefined}
               opacity={highlightedCorner === segment.cornerNum ? 1 : 0.7}
               className="dominance-segment"
             />
@@ -302,11 +326,14 @@ export function TrackMap({ trackData, highlightedCorner, onCornerHover, cornerAn
         <div className="dominance-legend">
           <span className="legend-label">Faster through corner:</span>
           <div className="legend-item">
-            <span className="legend-color" style={{ backgroundColor: color1 }}></span>
+            <span className="legend-line solid" style={{ backgroundColor: color1 }}></span>
             <span>{driver1.abbreviation}</span>
           </div>
           <div className="legend-item">
-            <span className="legend-color" style={{ backgroundColor: color2 }}></span>
+            <span 
+              className={`legend-line ${sameTeam ? 'dashed' : 'solid'}`} 
+              style={{ backgroundColor: sameTeam ? 'transparent' : color2, borderColor: color2 }}
+            ></span>
             <span>{driver2.abbreviation}</span>
           </div>
         </div>

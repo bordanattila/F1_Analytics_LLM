@@ -37,7 +37,7 @@ const TurnTick = ({ x, y, payload, corners }: any) => {
 export function InputsChart({ data, driver1, driver2, corners, selectedCorner }: Props) {
   const sameTeam = driver1.team_name === driver2.team_name;
   const color1 = `#${driver1.team_color}`;
-  const color2 = sameTeam ? '#F5E050' : `#${driver2.team_color}`;
+  const color2 = `#${driver2.team_color}`; // Always use team color, differentiate with dashed line
 
   const maxDistance = data.total_distance;
 
@@ -124,12 +124,23 @@ export function InputsChart({ data, driver1, driver2, corners, selectedCorner }:
       <div className="chart-header-row">
         <h3 className="chart-title inputs-title">
           Driver Inputs
-          <span className="chart-subtitle">Throttle & Brake</span>
+          <div className="driver-chips">
+            <span className="driver-chip" style={{ backgroundColor: color1, borderColor: color1 }}>
+              {driver1.abbreviation}
+            </span>
+            <span className="chip-vs">vs</span>
+            <span 
+              className={`driver-chip ${sameTeam ? 'dashed' : ''}`} 
+              style={{ backgroundColor: sameTeam ? 'transparent' : color2, borderColor: color2, color: sameTeam ? color2 : undefined }}
+            >
+              {driver2.abbreviation}
+            </span>
+          </div>
         </h3>
         <div className="coast-summary">
           <span className="coast-label">Coast Distance:</span>
           <span style={{ color: color1 }}>{driver1.abbreviation}: {totalCoast1.toFixed(0)}m</span>
-          <span style={{ color: color2 }}>{driver2.abbreviation}: {totalCoast2.toFixed(0)}m</span>
+          <span className={sameTeam ? 'dashed-text' : ''} style={{ color: color2 }}>{driver2.abbreviation}: {totalCoast2.toFixed(0)}m</span>
         </div>
       </div>
 
@@ -240,7 +251,7 @@ export function InputsChart({ data, driver1, driver2, corners, selectedCorner }:
             dataKey="throttle1"
             stroke={color1}
             fill="url(#throttle1Grad)"
-            strokeWidth={1.5}
+            strokeWidth={2}
           />
           <Area
             type="monotone"
@@ -248,6 +259,7 @@ export function InputsChart({ data, driver1, driver2, corners, selectedCorner }:
             stroke={color2}
             fill="url(#throttle2Grad)"
             strokeWidth={1.5}
+            strokeDasharray={sameTeam ? "8 4" : undefined}
           />
 
           {/* Brake areas (negative) */}

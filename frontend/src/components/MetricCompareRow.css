@@ -1,0 +1,119 @@
+.metric-compare-row {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #2a2a2a;
+  align-items: center;
+}
+
+.metric-compare-row:last-child {
+  border-bottom: none;
+}
+
+.metric-label {
+  font-size: 0.75rem;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 500;
+}
+
+.metric-values {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.driver-value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: monospace;
+  flex: 0 0 auto;
+}
+
+.driver-value .driver-abbr {
+  font-size: 0.7rem;
+  opacity: 0.7;
+  font-weight: 600;
+}
+
+.driver-value .value {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.driver-value.driver-a {
+  border-left: 3px solid currentColor;
+  padding-left: 8px;
+}
+
+.driver-value.driver-b.dashed {
+  border-left: 3px dashed currentColor;
+  padding-left: 8px;
+  opacity: 0.9;
+}
+
+.driver-value.driver-b:not(.dashed) {
+  border-left: 3px solid currentColor;
+  padding-left: 8px;
+}
+
+.metric-delta {
+  font-weight: 700;
+  font-size: 1rem;
+  margin-left: auto;
+  font-family: monospace;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+}
+
+.metric-delta.gain {
+  color: #00ff00;
+  background: rgba(0, 255, 0, 0.08);
+}
+
+.metric-delta.loss {
+  color: #ff4444;
+  background: rgba(255, 68, 68, 0.08);
+}
+
+.metric-delta.neutral {
+  color: #888;
+  background: rgba(136, 136, 136, 0.08);
+}
+
+/* Responsive adjustments */
+@media (max-width: 1100px) {
+  .metric-compare-row {
+    grid-template-columns: 110px 1fr;
+    gap: 0.75rem;
+  }
+  
+  .metric-values {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  
+  .metric-delta {
+    flex-basis: 100%;
+    text-align: center;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .metric-compare-row {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  
+  .metric-label {
+    font-weight: 600;
+  }
+}
+
+
+
+

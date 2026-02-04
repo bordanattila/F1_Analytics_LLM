@@ -17,6 +17,7 @@ python-multipart
 
 # LLM - LangChain
 langchain
+langchain-core
 langchain-community
 langchain-ollama
 langchain-aws
