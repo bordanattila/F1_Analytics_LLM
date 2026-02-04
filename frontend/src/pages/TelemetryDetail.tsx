@@ -184,15 +184,15 @@ export function TelemetryDetail() {
 
         <div className="driver-badges">
           <span 
-            className="driver-badge"
+            className="driver-badge driver-a"
             style={{ backgroundColor: `#${driver1?.team_color}` }}
           >
             {driver1?.abbreviation}
           </span>
           <span className="vs">vs</span>
           <span 
-            className="driver-badge"
-            style={{ backgroundColor: sameTeam ? '#F5E050' : `#${driver2?.team_color}` }}
+            className={`driver-badge driver-b ${sameTeam ? 'same-team' : ''}`}
+            style={{ backgroundColor: `#${driver2?.team_color}` }}
           >
             {driver2?.abbreviation}
           </span>

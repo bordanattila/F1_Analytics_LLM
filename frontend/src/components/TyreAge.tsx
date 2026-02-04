@@ -12,11 +12,15 @@ export function TyreAge({ driver1, driver2, tyre1, tyre2 }: Props) {
   const sameTeam = driver1.team_name === driver2.team_name;
   
   const renderTyreCard = (driver: Driver, tyre: TyreInfo | null, isSecondDriver: boolean) => {
-    const teamColor = isSecondDriver && sameTeam ? '#F5E050' : `#${driver.team_color}`;
+    const teamColor = `#${driver.team_color}`;
+    const isDashed = isSecondDriver && sameTeam;
     
     if (!tyre) {
       return (
-        <div className="tyre-card" style={{ borderColor: teamColor }}>
+        <div 
+          className={`tyre-card ${isDashed ? 'dashed' : ''}`} 
+          style={{ borderColor: teamColor }}
+        >
           <div className="tyre-driver">
             <span className="driver-abbr" style={{ color: teamColor }}>
               {driver.abbreviation}
@@ -28,7 +32,10 @@ export function TyreAge({ driver1, driver2, tyre1, tyre2 }: Props) {
     }
 
     return (
-      <div className="tyre-card" style={{ borderColor: teamColor }}>
+      <div 
+        className={`tyre-card ${isDashed ? 'dashed' : ''}`} 
+        style={{ borderColor: teamColor }}
+      >
         <div className="tyre-driver">
           <span className="driver-abbr" style={{ color: teamColor }}>
             {driver.abbreviation}

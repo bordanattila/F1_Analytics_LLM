@@ -48,8 +48,7 @@ const TurnTick = ({ x, y, payload, corners }: any) => {
 export function TelemetryChart({ data, driver1, driver2, corners }: Props) {
   const sameTeam = driver1.team_name === driver2.team_name;
   const color1 = `#${driver1.team_color}`;
-  // Use contrasting color for second driver if same team
-  const color2 = sameTeam ? '#F5E050' : `#${driver2.team_color}`;
+  const color2 = `#${driver2.team_color}`; // Always use team color, differentiate with dashed line
 
   // Get the max distance from telemetry data
   const maxDistance = data.total_distance;
@@ -210,7 +209,7 @@ export function TelemetryChart({ data, driver1, driver2, corners }: Props) {
               stroke={color1}
               fill={color1}
               fillOpacity={0.3}
-              strokeWidth={1.5}
+              strokeWidth={2}
               name={`${driver1.abbreviation} Throttle`}
             />
             <Area
@@ -218,8 +217,9 @@ export function TelemetryChart({ data, driver1, driver2, corners }: Props) {
               dataKey={`${driver2.abbreviation}_throttle`}
               stroke={color2}
               fill={color2}
-              fillOpacity={0.3}
+              fillOpacity={sameTeam ? 0.15 : 0.3}
               strokeWidth={1.5}
+              strokeDasharray={sameTeam ? "8 4" : undefined}
               name={`${driver2.abbreviation} Throttle`}
             />
           </AreaChart>
@@ -257,7 +257,7 @@ export function TelemetryChart({ data, driver1, driver2, corners }: Props) {
               type="monotone"
               dataKey={driver1.abbreviation}
               stroke={color1}
-              strokeWidth={2}
+              strokeWidth={2.5}
               dot={false}
               name={driver1.abbreviation}
             />
@@ -266,6 +266,7 @@ export function TelemetryChart({ data, driver1, driver2, corners }: Props) {
               dataKey={driver2.abbreviation}
               stroke={color2}
               strokeWidth={2}
+              strokeDasharray={sameTeam ? "8 4" : undefined}
               dot={false}
               name={driver2.abbreviation}
             />

@@ -47,7 +47,7 @@ const TurnTick = ({ x, y, payload, corners }: any) => {
 export function SpeedChart({ data, driver1, driver2, corners }: Props) {
   const sameTeam = driver1.team_name === driver2.team_name;
   const color1 = `#${driver1.team_color}`;
-  const color2 = sameTeam ? '#F5E050' : `#${driver2.team_color}`;
+  const color2 = `#${driver2.team_color}`; // Always use team color, differentiate with dashed line
 
   const maxDistance = data.total_distance;
 
@@ -61,11 +61,15 @@ export function SpeedChart({ data, driver1, driver2, corners }: Props) {
   const sampledSpeedData = speedData.filter((_, i) => i % 5 === 0);
 
   // Cumulative delta data for the lap scoreboard
+  // Add separate positive/negative values for driver-colored lines
   const cumulativeDeltaData = data.delta
     .filter((_, i) => i % 3 === 0)
     .map((d) => ({
       distance: d.distance,
       cumulative: d.cumulative_delta,
+      // For driver-specific lines: positive = driver1 territory, negative = driver2 territory
+      driver1Line: d.cumulative_delta >= 0 ? d.cumulative_delta : 0,
+      driver2Line: d.cumulative_delta <= 0 ? d.cumulative_delta : 0,
     }));
   
   // Calculate symmetric Y-axis domain around 0
@@ -124,9 +128,18 @@ export function SpeedChart({ data, driver1, driver2, corners }: Props) {
         <div className="chart-header">
           <h3 className="chart-title">
             Gap Over Lap
-            <span className="chart-subtitle">
-              {driver1.abbreviation} vs {driver2.abbreviation}
-            </span>
+            <div className="driver-chips">
+              <span className="driver-chip" style={{ backgroundColor: color1, borderColor: color1 }}>
+                {driver1.abbreviation}
+              </span>
+              <span className="chip-vs">vs</span>
+              <span 
+                className={`driver-chip ${sameTeam ? 'dashed' : ''}`} 
+                style={{ backgroundColor: sameTeam ? 'transparent' : color2, borderColor: color2, color: sameTeam ? color2 : undefined }}
+              >
+                {driver2.abbreviation}
+              </span>
+            </div>
           </h3>
           <div className={`final-delta ${finalDelta >= 0 ? 'ahead' : 'behind'}`}>
             <span className="delta-label">Final Gap:</span>
@@ -138,14 +151,16 @@ export function SpeedChart({ data, driver1, driver2, corners }: Props) {
             </span>
           </div>
         </div>
-        <ResponsiveContainer width="100%" height={220}>
+        <ResponsiveContainer width="100%" height={240}>
           <ComposedChart data={cumulativeDeltaData} margin={{ top: 20, right: 30, left: 10, bottom: 25 }}>
             <defs>
-              <linearGradient id="splitColor" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#00ff00" stopOpacity={0.5}/>
-                <stop offset="50%" stopColor="#00ff00" stopOpacity={0.1}/>
-                <stop offset="50%" stopColor="#ff4444" stopOpacity={0.1}/>
-                <stop offset="100%" stopColor="#ff4444" stopOpacity={0.5}/>
+              <linearGradient id="driver1Fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={color1} stopOpacity={0.4}/>
+                <stop offset="100%" stopColor={color1} stopOpacity={0.05}/>
+              </linearGradient>
+              <linearGradient id="driver2Fill" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stopColor={color2} stopOpacity={0.4}/>
+                <stop offset="100%" stopColor={color2} stopOpacity={0.05}/>
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#333" />
@@ -165,7 +180,8 @@ export function SpeedChart({ data, driver1, driver2, corners }: Props) {
                 const corner = corners.find(c => Math.abs(c.distance - Number(distance)) < 50);
                 return corner ? `Turn ${corner.number}${corner.letter || ''}` : `${Math.round(Number(distance))}m`;
               }}
-              formatter={(value) => {
+              formatter={(value, name) => {
+                if (name === 'driver1Line' || name === 'driver2Line') return null;
                 const v = Number(value);
                 return [
                   `${v >= 0 ? '+' : ''}${v.toFixed(3)}s`,
@@ -173,27 +189,56 @@ export function SpeedChart({ data, driver1, driver2, corners }: Props) {
                 ];
               }}
             />
-            <ReferenceLine y={0} stroke="#888" strokeWidth={2} strokeDasharray="5 5" />
+            <ReferenceLine y={0} stroke="#666" strokeWidth={1.5} />
             {validCorners.map((corner) => (
               <ReferenceLine
                 key={corner.number}
                 x={corner.distance}
-                stroke="#e1060055"
+                stroke="#e1060044"
                 strokeWidth={1}
                 strokeDasharray="3 3"
               />
             ))}
+            {/* Driver 1 area (positive/above zero) */}
             <Area
               type="monotone"
-              dataKey="cumulative"
+              dataKey="driver1Line"
               stroke="none"
-              fill="url(#splitColor)"
+              fill="url(#driver1Fill)"
               baseValue={0}
             />
+            {/* Driver 2 area (negative/below zero) */}
+            <Area
+              type="monotone"
+              dataKey="driver2Line"
+              stroke="none"
+              fill="url(#driver2Fill)"
+              baseValue={0}
+            />
+            {/* Driver 1 colored line (subtle, on positive side) */}
+            <Line
+              type="monotone"
+              dataKey="driver1Line"
+              stroke={color1}
+              strokeWidth={2}
+              dot={false}
+              connectNulls={false}
+            />
+            {/* Driver 2 colored line (subtle, on negative side) */}
+            <Line
+              type="monotone"
+              dataKey="driver2Line"
+              stroke={color2}
+              strokeWidth={2}
+              strokeDasharray={sameTeam ? "6 3" : undefined}
+              dot={false}
+              connectNulls={false}
+            />
+            {/* Main gap line */}
             <Line
               type="monotone"
               dataKey="cumulative"
-              stroke="#fff"
+              stroke="#ffffff"
               strokeWidth={2.5}
               dot={false}
               name="Gap"
@@ -201,14 +246,34 @@ export function SpeedChart({ data, driver1, driver2, corners }: Props) {
           </ComposedChart>
         </ResponsiveContainer>
         <div className="delta-legend scoreboard-legend">
-          <span className="faster">▲ Above line: {driver1.abbreviation} ahead</span>
-          <span className="slower">▼ Below line: {driver2.abbreviation} ahead</span>
+          <div className="legend-driver">
+            <span className="legend-color" style={{ backgroundColor: color1 }}></span>
+            <span>▲ {driver1.abbreviation} ahead</span>
+          </div>
+          <div className="legend-driver">
+            <span className={`legend-color ${sameTeam ? 'dashed' : ''}`} style={{ backgroundColor: color2 }}></span>
+            <span>▼ {driver2.abbreviation} ahead</span>
+          </div>
         </div>
       </div>
 
       {/* Speed Comparison */}
       <div className="chart-container">
-        <h3 className="chart-title">Speed Comparison</h3>
+        <h3 className="chart-title">
+          Speed Comparison
+          <div className="driver-chips">
+            <span className="driver-chip" style={{ backgroundColor: color1, borderColor: color1 }}>
+              {driver1.abbreviation}
+            </span>
+            <span className="chip-vs">vs</span>
+            <span 
+              className={`driver-chip ${sameTeam ? 'dashed' : ''}`} 
+              style={{ backgroundColor: sameTeam ? 'transparent' : color2, borderColor: color2, color: sameTeam ? color2 : undefined }}
+            >
+              {driver2.abbreviation}
+            </span>
+          </div>
+        </h3>
         <ResponsiveContainer width="100%" height={300}>
           <LineChart data={sampledSpeedData} margin={{ top: 10, right: 30, left: 10, bottom: 25 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#333" />
@@ -236,7 +301,7 @@ export function SpeedChart({ data, driver1, driver2, corners }: Props) {
               type="monotone"
               dataKey={driver1.abbreviation}
               stroke={color1}
-              strokeWidth={2}
+              strokeWidth={2.5}
               dot={false}
               name={driver1.abbreviation}
             />
@@ -245,6 +310,7 @@ export function SpeedChart({ data, driver1, driver2, corners }: Props) {
               dataKey={driver2.abbreviation}
               stroke={color2}
               strokeWidth={2}
+              strokeDasharray={sameTeam ? "8 4" : undefined}
               dot={false}
               name={driver2.abbreviation}
             />
@@ -254,7 +320,21 @@ export function SpeedChart({ data, driver1, driver2, corners }: Props) {
 
       {/* Speed Delta */}
       <div className="chart-container">
-        <h3 className="chart-title">Speed Delta ({driver1.abbreviation} vs {driver2.abbreviation})</h3>
+        <h3 className="chart-title">
+          Speed Delta
+          <div className="driver-chips">
+            <span className="driver-chip" style={{ backgroundColor: color1, borderColor: color1 }}>
+              {driver1.abbreviation}
+            </span>
+            <span className="chip-vs">vs</span>
+            <span 
+              className={`driver-chip ${sameTeam ? 'dashed' : ''}`} 
+              style={{ backgroundColor: sameTeam ? 'transparent' : color2, borderColor: color2, color: sameTeam ? color2 : undefined }}
+            >
+              {driver2.abbreviation}
+            </span>
+          </div>
+        </h3>
         <ResponsiveContainer width="100%" height={200}>
           <ComposedChart data={speedDeltaData} margin={{ top: 10, right: 30, left: 10, bottom: 25 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#333" />

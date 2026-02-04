@@ -289,7 +289,7 @@ export function Dashboard() {
                   stats={stats2}
                   gap={gap}
                   isLoading={isLoadingComparison}
-                  colorOverride={driver1.team_name === driver2.team_name ? '#F5E050' : undefined}
+                  sameTeam={driver1.team_name === driver2.team_name}
                 />
               </div>
             )}

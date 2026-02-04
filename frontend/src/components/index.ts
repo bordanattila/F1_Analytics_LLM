@@ -10,4 +10,6 @@ export { TyreAge } from './TyreAge';
 export { CornerTable } from './CornerTable';
 export { InputsChart } from './InputsChart';
 export { InsightCards } from './InsightCards';
+export { CornerExpandedPanel } from './CornerExpandedPanel';
+export { MetricCompareRow } from './MetricCompareRow';
 

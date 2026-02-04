@@ -7,6 +7,12 @@ A Formula 1 qualifying analysis dashboard powered by FastF1, with a FastAPI back
 ![React](https://img.shields.io/badge/React-18+-blue.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-blue.svg)
 
+![Dashboard](./assets/dashboard1.png)  
+![Dashboard](./assets/dashboard3.png)
+![Analysis](./assets/analysis1.png)
+![Analysis](./assets/analysis2.png)
+![animation](./assets/animation.gif)
+
 ## Features
 
 - **Session Selection**: Browse F1 sessions by year, Grand Prix, and session type
@@ -18,6 +24,42 @@ A Formula 1 qualifying analysis dashboard powered by FastF1, with a FastAPI back
 - **Performance Stats**: Full throttle %, heavy braking %, and cornering %
 - **Sector Times**: Side-by-side sector comparison
 - **Dark F1-themed UI**: Sleek design inspired by official F1 graphics
+
+## How It Works
+
+### What the LLM knows:
+General F1 knowledge - Pre-trained on racing concepts, terminology, physics
+Context interpretation - Understands the structured data fed by the agent
+Natural language generation - Explains findings in human-readable coaching language
+Reasoning ability - Can connect patterns (e.g., "tire degradation → late braking issues → stint strategy")
+
+### Key Differences:
+
+| Aspect         | Agent                                   | LLM                                       |
+|----------------|-----------------------------------------|-------------------------------------------|
+| Knowledge Type | Explicit, rule-based                    | Implicit, learned from training           |
+| Calculations   | Deterministic (always same output)      | Probabilistic (varies)                    |
+| Expertise      | Deep + Narrow (braking telemetry)       | Broad + Shallow (general F1)              |
+| Reliability    | 100% accurate for math/thresholds       | Can hallucinate if not grounded           |
+| Flexibility    | Fixed logic                             | Adapts to questions/context               |
+| Role           | "What data matters + how to compute it" | "What does this mean + how to explain it" |
+
+### Why This Architecture Works:
+Agent ensures data quality - No hallucination in metrics
+LLM provides flexibility - Can answer diverse user questions
+Grounded AI - LLM receives structured facts, not raw telemetry
+Complementary - Agent = "Calculator", LLM = "Coach"
+
+### Example workflow:
+
+**User:** "Why is Hamilton losing time in Turn 4?"
+
+**Agent:** Extracts Turn 4 metrics →
+- `brake_delta=-4.5m`
+- `min_speed_delta=-3km/h`
+- `lockup_risk=true`
+
+**LLM:** "Hamilton is braking 4.5m earlier than Verstappen at Turn 4, carrying 3km/h less minimum speed. This suggests he may be over-braking initially. The high brake pressure combined with lower apex speed indicates potential lockup risk. Try a later brake point with smoother initial pressure..."
 
 ## Project Structure
 
@@ -130,6 +172,7 @@ python -m data.processed.processor --year 2024 --round 14 --session Q
 
 ## Future Enhancements
 
+- [ ] Develop agents to enhance response (braking, cornering, tyre, etc.)
 - [ ] Track map visualization with speed heatmap
 - [ ] LLM-powered race strategy analysis
 - [ ] Historical comparisons across seasons

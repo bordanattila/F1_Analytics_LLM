@@ -74,6 +74,19 @@
   font-weight: 700;
   font-size: 0.8rem;
   color: #000;
+  border: 2px solid transparent;
+}
+
+.driver-badge.driver-b.same-team {
+  border-style: dashed;
+  border-color: rgba(0, 0, 0, 0.4);
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 3px,
+    rgba(0, 0, 0, 0.1) 3px,
+    rgba(0, 0, 0, 0.1) 6px
+  );
 }
 
 .vs {

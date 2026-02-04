@@ -197,8 +197,8 @@ What would you like to know about their performance?`
           </span>
           <span className="vs">vs</span>
           <span 
-            className="driver-badge"
-            style={{ backgroundColor: sameTeam ? '#F5E050' : `#${driver2?.team_color}` }}
+            className={`driver-badge driver-b ${sameTeam ? 'same-team' : ''}`}
+            style={{ backgroundColor: `#${driver2?.team_color}` }}
           >
             {driver2?.abbreviation}
           </span>

@@ -44,7 +44,7 @@ const TurnTick = ({ x, y, payload, corners }: any) => {
 export function ThrottleChart({ data, driver1, driver2, corners }: Props) {
   const sameTeam = driver1.team_name === driver2.team_name;
   const color1 = `#${driver1.team_color}`;
-  const color2 = sameTeam ? '#F5E050' : `#${driver2.team_color}`;
+  const color2 = `#${driver2.team_color}`; // Always use team color, differentiate with dashed line
 
   const maxDistance = data.total_distance;
 
@@ -88,7 +88,21 @@ export function ThrottleChart({ data, driver1, driver2, corners }: Props) {
 
   return (
     <div className="chart-container">
-      <h3 className="chart-title">Throttle Application</h3>
+      <h3 className="chart-title">
+        Throttle Application
+        <div className="driver-chips">
+          <span className="driver-chip" style={{ backgroundColor: color1, borderColor: color1 }}>
+            {driver1.abbreviation}
+          </span>
+          <span className="chip-vs">vs</span>
+          <span 
+            className={`driver-chip ${sameTeam ? 'dashed' : ''}`} 
+            style={{ backgroundColor: sameTeam ? 'transparent' : color2, borderColor: color2, color: sameTeam ? color2 : undefined }}
+          >
+            {driver2.abbreviation}
+          </span>
+        </div>
+      </h3>
       <ResponsiveContainer width="100%" height={300}>
         <AreaChart data={sampledThrottleData} margin={{ top: 10, right: 30, left: 10, bottom: 25 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#333" />
@@ -118,7 +132,7 @@ export function ThrottleChart({ data, driver1, driver2, corners }: Props) {
             stroke={color1}
             fill={color1}
             fillOpacity={0.3}
-            strokeWidth={1.5}
+            strokeWidth={2}
             name={`${driver1.abbreviation} Throttle`}
           />
           <Area
@@ -126,8 +140,9 @@ export function ThrottleChart({ data, driver1, driver2, corners }: Props) {
             dataKey={`${driver2.abbreviation}_throttle`}
             stroke={color2}
             fill={color2}
-            fillOpacity={0.3}
+            fillOpacity={sameTeam ? 0.15 : 0.3}
             strokeWidth={1.5}
+            strokeDasharray={sameTeam ? "8 4" : undefined}
             name={`${driver2.abbreviation} Throttle`}
           />
         </AreaChart>

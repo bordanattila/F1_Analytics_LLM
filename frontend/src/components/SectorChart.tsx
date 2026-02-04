@@ -21,8 +21,7 @@ interface Props {
 export function SectorChart({ driver1, driver2, lap1, lap2 }: Props) {
   const sameTeam = driver1.team_name === driver2.team_name;
   const color1 = `#${driver1.team_color}`;
-  // Use contrasting color for second driver if same team
-  const color2 = sameTeam ? '#F5E050' : `#${driver2.team_color}`;
+  const color2 = `#${driver2.team_color}`; // Always use team color
 
   const data = [
     {
@@ -59,6 +58,14 @@ export function SectorChart({ driver1, driver2, lap1, lap2 }: Props) {
       
       <ResponsiveContainer width="100%" height={280}>
         <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+          <defs>
+            {sameTeam && (
+              <pattern id="stripePattern" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+                <rect width="3" height="6" fill={color2} />
+                <rect x="3" width="3" height="6" fill={`${color2}88`} />
+              </pattern>
+            )}
+          </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="#333" />
           <XAxis dataKey="sector" stroke="#888" />
           <YAxis 
@@ -83,7 +90,10 @@ export function SectorChart({ driver1, driver2, lap1, lap2 }: Props) {
           />
           <Bar 
             dataKey={driver2.abbreviation} 
-            fill={color2}
+            fill={sameTeam ? 'url(#stripePattern)' : color2}
+            stroke={color2}
+            strokeWidth={sameTeam ? 2 : 0}
+            strokeDasharray={sameTeam ? "4 2" : undefined}
             radius={[4, 4, 0, 0]}
             name={driver2.abbreviation}
           />
