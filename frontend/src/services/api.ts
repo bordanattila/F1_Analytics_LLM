@@ -13,9 +13,10 @@ import type {
   ChatStatus,
   TyreInfo,
   CornerAnalysis,
+  AnalysisSummary,
 } from '../types/f1';
 
-const API_BASE = 'http://localhost:8000/api';
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api';
 
 const api = axios.create({
   baseURL: API_BASE,
@@ -168,6 +169,19 @@ export const sendChatMessage = async (
 
 export const getChatStatus = async (): Promise<ChatStatus> => {
   const response = await api.get<ChatStatus>('/chat/status');
+  return response.data;
+};
+
+export const getAnalysisSummary = async (
+  year: number,
+  round: number,
+  sessionType: string,
+  driver1: string,
+  driver2: string,
+): Promise<AnalysisSummary> => {
+  const response = await api.get<AnalysisSummary>('/chat/summary', {
+    params: { year, round, session_type: sessionType, driver1, driver2 },
+  });
   return response.data;
 };
 

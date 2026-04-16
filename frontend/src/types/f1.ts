@@ -129,6 +129,48 @@ export interface TyreInfo {
   lap_number: number;
 }
 
+// Analysis summary types (pre-computed, Python-side)
+export interface CornerSummary {
+  number: number;
+  distance: number;
+  time_delta: number;
+  entry_speed_delta: number;
+  apex_speed_delta: number;
+  exit_speed_delta: number;
+  brake_point_delta: number | null;
+  throttle_pickup_delta: number | null;
+  coast_time_delta: number;
+}
+
+export interface AnalysisSummary {
+  session: { event: string; session: string; date: string };
+  driver1: { code: string; name: string; team: string; position: number };
+  driver2: { code: string; name: string; team: string; position: number };
+  lap_times: {
+    driver1: { formatted: string; seconds: number | null; s1: number | null; s2: number | null; s3: number | null };
+    driver2: { formatted: string; seconds: number | null; s1: number | null; s2: number | null; s3: number | null };
+    gap: number | null;
+    s1_delta: number | null;
+    s2_delta: number | null;
+    s3_delta: number | null;
+  };
+  driving_style: {
+    driver1: { full_throttle: number; heavy_braking: number; cornering: number };
+    driver2: { full_throttle: number; heavy_braking: number; cornering: number };
+  };
+  top_speeds: { driver1: number | null; driver2: number | null };
+  tyres: {
+    driver1: { compound: string; life: number };
+    driver2: { compound: string; life: number };
+  };
+  corners: CornerSummary[];
+  braking_insights: {
+    late_brake_corners: number[];
+    early_brake_corners: number[];
+    avg_brake_delta: number | null;
+  };
+}
+
 // Corner analysis types
 export interface CornerDriverData {
   entry_speed: number;

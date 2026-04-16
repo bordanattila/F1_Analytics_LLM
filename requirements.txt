@@ -19,5 +19,6 @@ python-multipart
 langchain
 langchain-core
 langchain-community
+langchain-openai
 langchain-ollama
 langchain-aws

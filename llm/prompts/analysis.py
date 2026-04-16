@@ -136,3 +136,93 @@ Driving style comparison:
         comparison_summary=comparison_summary.strip(),
     )
 
+
+def build_system_prompt_from_summary(summary: dict) -> str:
+    """Build a token-efficient system prompt from a pre-computed analysis summary."""
+    d1 = summary["driver1"]["code"]
+    d2 = summary["driver2"]["code"]
+    lt = summary["lap_times"]
+    style = summary["driving_style"]
+    speeds = summary["top_speeds"]
+    tyres = summary["tyres"]
+    braking = summary["braking_insights"]
+
+    def _fmt_delta(val, unit="s"):
+        if val is None:
+            return "N/A"
+        sign = "+" if val > 0 else ""
+        return f"{sign}{val:.3f}{unit}"
+
+    def _fmt_speed(val):
+        return f"{val:.1f} km/h" if val else "N/A"
+
+    session_ctx = (
+        f"Event: {summary['session']['event']}\n"
+        f"Session: {summary['session']['session']}\n"
+        f"Date: {summary['session']['date']}"
+    )
+
+    lap_ctx = (
+        f"Lap times: {d1} {lt['driver1']['formatted']} | {d2} {lt['driver2']['formatted']}\n"
+        f"Overall gap: {_fmt_delta(lt['gap'])} (positive = {d1} faster)\n"
+        f"Sector 1: {_fmt_delta(lt['s1_delta'])}  "
+        f"Sector 2: {_fmt_delta(lt['s2_delta'])}  "
+        f"Sector 3: {_fmt_delta(lt['s3_delta'])}"
+    )
+
+    style_ctx = (
+        f"{d1}: throttle {style['driver1'].get('full_throttle', 'N/A')}%  "
+        f"braking {style['driver1'].get('heavy_braking', 'N/A')}%  "
+        f"cornering {style['driver1'].get('cornering', 'N/A')}%\n"
+        f"{d2}: throttle {style['driver2'].get('full_throttle', 'N/A')}%  "
+        f"braking {style['driver2'].get('heavy_braking', 'N/A')}%  "
+        f"cornering {style['driver2'].get('cornering', 'N/A')}%"
+    )
+
+    tyre_ctx = (
+        f"{d1}: {tyres['driver1']['compound']} (life {tyres['driver1']['life']} laps)  "
+        f"Top speed: {_fmt_speed(speeds['driver1'])}\n"
+        f"{d2}: {tyres['driver2']['compound']} (life {tyres['driver2']['life']} laps)  "
+        f"Top speed: {_fmt_speed(speeds['driver2'])}"
+    )
+
+    # Top 5 most impactful corners by |time_delta|
+    sorted_corners = sorted(
+        summary["corners"], key=lambda c: abs(c["time_delta"]), reverse=True
+    )[:5]
+    corner_lines = []
+    for c in sorted_corners:
+        who = d1 if c["time_delta"] > 0 else d2
+        corner_lines.append(
+            f"  C{c['number']:>2}: Δt={_fmt_delta(c['time_delta'])} ({who} faster) | "
+            f"apex Δspd={c['apex_speed_delta']:+.1f} km/h | "
+            f"brake Δpt={c['brake_point_delta']:+.1f} m" if c['brake_point_delta'] is not None
+            else f"  C{c['number']:>2}: Δt={_fmt_delta(c['time_delta'])} ({who} faster) | "
+                 f"apex Δspd={c['apex_speed_delta']:+.1f} km/h"
+        )
+    corner_ctx = "\n".join(corner_lines) or "No corner data available"
+
+    brake_ctx = (
+        f"Avg brake point delta: {braking['avg_brake_delta']:+.1f} m (positive = {d1} brakes later)\n"
+        f"Corners where {d1} brakes later: {braking['late_brake_corners'] or 'none'}\n"
+        f"Corners where {d1} brakes earlier: {braking['early_brake_corners'] or 'none'}"
+    ) if braking["avg_brake_delta"] is not None else "Braking data not available"
+
+    prompt_body = (
+        f"SESSION:\n{session_ctx}\n\n"
+        f"LAP TIMES & SECTOR DELTAS:\n{lap_ctx}\n\n"
+        f"DRIVING STYLE:\n{style_ctx}\n\n"
+        f"TYRES & TOP SPEED:\n{tyre_ctx}\n\n"
+        f"TOP 5 CORNERS BY TIME IMPACT:\n{corner_ctx}\n\n"
+        f"BRAKING ANALYSIS:\n{brake_ctx}"
+    )
+
+    return SYSTEM_PROMPT.format(
+        session_context=summary["session"]["event"],
+        driver1_name=d1,
+        driver1_data=f"Position: P{summary['driver1']['position']}  Team: {summary['driver1']['team']}",
+        driver2_name=d2,
+        driver2_data=f"Position: P{summary['driver2']['position']}  Team: {summary['driver2']['team']}",
+        comparison_summary=prompt_body,
+    )
+

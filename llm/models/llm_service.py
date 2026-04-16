@@ -1,5 +1,5 @@
 """
-LLM Service - LangChain-based chat with Llama 3.1 (dev) and Mixtral 8x7B (prod)
+LLM Service - LangChain-based chat supporting OpenAI, Ollama, Bedrock, and Mock providers
 """
 import os
 from typing import List, Dict, Optional
@@ -12,6 +12,13 @@ try:
     LANGCHAIN_AVAILABLE = True
 except ImportError:
     LANGCHAIN_AVAILABLE = False
+
+# OpenAI (primary production provider)
+try:
+    from langchain_openai import ChatOpenAI
+    OPENAI_AVAILABLE = True
+except ImportError:
+    OPENAI_AVAILABLE = False
 
 # Ollama for local development
 try:
@@ -41,6 +48,55 @@ class BaseLLMProvider(ABC):
     def model_name(self) -> str:
         """Return the model name"""
         pass
+
+
+class OpenAIProvider(BaseLLMProvider):
+    """
+    OpenAI provider for production deployments (e.g. OpenShift/Kubernetes)
+
+    Required env vars:
+    - OPENAI_API_KEY: Your OpenAI API key
+    - OPENAI_MODEL: Model name (default: gpt-4o-mini)
+    """
+
+    def __init__(
+        self,
+        model: str = "gpt-4o-mini",
+        temperature: float = 0.7,
+        max_tokens: int = 2000,
+    ):
+        if not OPENAI_AVAILABLE:
+            raise ImportError(
+                "langchain-openai not installed. Run: pip install langchain-openai"
+            )
+
+        api_key = os.getenv("OPENAI_API_KEY")
+        if not api_key:
+            raise ValueError("OPENAI_API_KEY environment variable is not set")
+
+        self._model = model
+        self.llm = ChatOpenAI(
+            model=model,
+            api_key=api_key,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+
+    @property
+    def model_name(self) -> str:
+        return f"OpenAI ({self._model})"
+
+    def chat(self, messages: List[Dict[str, str]], system_prompt: str) -> str:
+        lc_messages = [SystemMessage(content=system_prompt)]
+
+        for msg in messages:
+            if msg["role"] == "user":
+                lc_messages.append(HumanMessage(content=msg["content"]))
+            elif msg["role"] == "assistant":
+                lc_messages.append(AIMessage(content=msg["content"]))
+
+        response = self.llm.invoke(lc_messages)
+        return response.content
 
 
 class OllamaProvider(BaseLLMProvider):
@@ -179,23 +235,35 @@ Your question: "{user_message}"
 class LLMService:
     """
     Main LLM service managing providers
-    
+
     Environment variables:
-    - LLM_PROVIDER: "ollama" (default), "bedrock", or "mock"
+    - LLM_PROVIDER: "openai" | "ollama" | "bedrock" | "mock" | "auto"
+    - OPENAI_API_KEY: Required for OpenAI provider
+    - OPENAI_MODEL: Model name (default: gpt-4o-mini)
     - OLLAMA_MODEL: Model name for Ollama (default: llama3.1)
     - OLLAMA_BASE_URL: Ollama server URL (default: http://localhost:11434)
     - AWS_REGION: AWS region for Bedrock (default: us-east-1)
     """
-    
+
     _provider: Optional[BaseLLMProvider] = None
-    
+
     @classmethod
     def initialize(cls, provider: Optional[str] = None) -> None:
         """Initialize the LLM provider"""
         provider = provider or os.getenv("LLM_PROVIDER", "auto")
-        
+
         if provider == "auto":
-            # Try Ollama first (development), then Bedrock (production)
+            # Priority: OpenAI → Ollama → Bedrock → Mock
+            if OPENAI_AVAILABLE and os.getenv("OPENAI_API_KEY"):
+                try:
+                    cls._provider = OpenAIProvider(
+                        model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+                    )
+                    print(f"LLM: Using {cls._provider.model_name}")
+                    return
+                except Exception as e:
+                    print(f"LLM: OpenAI not available ({e})")
+
             if OLLAMA_AVAILABLE:
                 try:
                     cls._provider = OllamaProvider(
@@ -206,7 +274,7 @@ class LLMService:
                     return
                 except Exception as e:
                     print(f"LLM: Ollama not available ({e})")
-            
+
             if BEDROCK_AVAILABLE and os.getenv("AWS_ACCESS_KEY_ID"):
                 try:
                     cls._provider = BedrockMixtralProvider()
@@ -214,26 +282,31 @@ class LLMService:
                     return
                 except Exception as e:
                     print(f"LLM: Bedrock not available ({e})")
-            
-            # Fallback to mock
+
             cls._provider = MockProvider()
             print(f"LLM: Using {cls._provider.model_name}")
-            
+
+        elif provider == "openai":
+            cls._provider = OpenAIProvider(
+                model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+            )
+            print(f"LLM: Using {cls._provider.model_name}")
+
         elif provider == "ollama":
             cls._provider = OllamaProvider(
                 model=os.getenv("OLLAMA_MODEL", "llama3.1"),
                 base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
             )
             print(f"LLM: Using {cls._provider.model_name}")
-            
+
         elif provider == "bedrock":
             cls._provider = BedrockMixtralProvider()
             print(f"LLM: Using {cls._provider.model_name}")
-            
+
         elif provider == "mock":
             cls._provider = MockProvider()
             print(f"LLM: Using {cls._provider.model_name}")
-            
+
         else:
             raise ValueError(f"Unknown provider: {provider}")
     
