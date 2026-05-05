@@ -1,0 +1,79 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: f1-analytics-frontend
+  namespace: f1-analytics
+  labels:
+    app: f1-analytics-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: f1-analytics-frontend
+  template:
+    metadata:
+      labels:
+        app: f1-analytics-frontend
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: frontend
+          image: docker.io/bordanati/f1-analytics-frontend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: f1-analytics-frontend
+  namespace: f1-analytics
+spec:
+  selector:
+    app: f1-analytics-frontend
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: f1-analytics-frontend
+  namespace: f1-analytics
+spec:
+  host: f1-analytics.apps.<cluster-domain>
+  to:
+    kind: Service
+    name: f1-analytics-frontend
+  port:
+    targetPort: 8080
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

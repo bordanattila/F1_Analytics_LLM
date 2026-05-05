@@ -53,7 +53,10 @@ export function Dashboard() {
   // Restore state from URL params on mount
   useEffect(() => {
     if (initialLoadDone.current) return;
-    
+    // Mark as done on first run so updates to searchParams (from updateUrl)
+    // never re-trigger restoration and race against handleSessionSelect.
+    initialLoadDone.current = true;
+
     const year = parseInt(searchParams.get('year') || '0');
     const round = parseInt(searchParams.get('round') || '0');
     const sessionType = searchParams.get('session') || '';
@@ -61,8 +64,6 @@ export function Dashboard() {
     const driver2Abbr = searchParams.get('driver2') || '';
 
     if (year && round && sessionType) {
-      initialLoadDone.current = true;
-      
       // Restore the session
       const restoreSession = async () => {
         setIsLoadingSession(true);

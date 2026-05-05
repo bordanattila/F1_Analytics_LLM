@@ -2,10 +2,13 @@
 Pre-computes a structured analysis summary for a driver pair.
 Results are cached to avoid redundant data fetches on every LLM call.
 """
+import logging
 from typing import Any, Dict
 
 from backend.services import analysis_cache
 from backend.services.f1_data import F1DataService
+
+logger = logging.getLogger(__name__)
 
 
 def compute_summary(
@@ -19,10 +22,13 @@ def compute_summary(
     Return a structured analysis summary for the given session and driver pair.
     Computes once then serves from cache for up to 30 minutes.
     """
+    ctx = {"year": year, "round": round_num, "session_type": session_type, "driver1": driver1, "driver2": driver2}
     cached = analysis_cache.get(year, round_num, session_type, driver1, driver2)
     if cached is not None:
+        logger.info("Analysis summary cache hit", extra=ctx)
         return cached
 
+    logger.info("Computing analysis summary", extra=ctx)
     session = F1DataService.get_session(year, round_num, session_type)
     drivers = F1DataService.get_drivers(year, round_num, session_type)
 
@@ -155,4 +161,5 @@ def compute_summary(
     }
 
     analysis_cache.put(year, round_num, session_type, driver1, driver2, summary)
+    logger.info("Analysis summary computed and cached", extra={**ctx, "corner_count": len(corners_out)})
     return summary

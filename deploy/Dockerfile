@@ -1,18 +1,20 @@
-# F1 Analytics Dockerfile
+# F1 Analytics — Backend
 FROM python:3.11-slim
 
 WORKDIR /app
 
-# Copy requirements and install dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application code
 COPY . .
 
-# Expose port
+# Run as non-root (required by OpenShift's restricted SCC)
+RUN useradd -u 1001 -r -g 0 -s /sbin/nologin appuser && \
+    chown -R 1001:0 /app && \
+    chmod -R g=u /app
+USER 1001
+
 EXPOSE 8000
 
-# Run the application
 CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
 

@@ -1,0 +1,33 @@
+# F1 Analytics — Frontend (multi-stage)
+
+# Stage 1: build Vite/React app
+FROM node:20-slim AS build
+
+WORKDIR /app
+COPY frontend/package*.json ./
+RUN npm ci
+
+COPY frontend/ .
+
+# VITE_API_BASE_URL must be baked in at build time (Vite bundles env vars)
+ARG VITE_API_BASE_URL=http://localhost:8000/api
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+
+RUN npm run build
+
+# Stage 2: serve with nginx on port 8080 (non-root, OpenShift-compatible)
+FROM nginx:1.27-alpine AS serve
+
+# Remove default config and replace with SPA-aware one
+COPY deploy/nginx.conf /etc/nginx/nginx.conf
+
+COPY --from=build /app/dist /usr/share/nginx/html
+
+# OpenShift runs containers as an arbitrary UID in group 0.
+# Grant group-write to everything nginx needs.
+RUN chmod -R g+rwX /var/cache/nginx /var/run /var/log/nginx /usr/share/nginx/html && \
+    chown -R 0:0 /var/cache/nginx /var/run /var/log/nginx
+
+EXPOSE 8080
+
+CMD ["nginx", "-g", "daemon off;"]

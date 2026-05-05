@@ -1,12 +1,14 @@
 """
 Session-related API routes
 """
+import logging
 from fastapi import APIRouter, HTTPException, Query
 from typing import List
 from pydantic import BaseModel
 from backend.services.f1_data import F1DataService
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 class EventResponse(BaseModel):
@@ -26,7 +28,6 @@ async def get_available_years():
     """Get available years for F1 data"""
     from datetime import datetime
     current_year = datetime.now().year
-    # FastF1 has data from 2018 onwards with telemetry
     return {"years": list(range(current_year, 2017, -1))}
 
 
@@ -37,6 +38,7 @@ async def get_events(year: int):
         events = F1DataService.get_event_schedule(year)
         return events
     except Exception as e:
+        logger.error("Failed to fetch events", extra={"year": year, "error": str(e)}, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -72,5 +74,9 @@ async def load_session(
             "date": str(session.date)
         }
     except Exception as e:
+        logger.error(
+            "Failed to load session",
+            extra={"year": year, "round": round, "session_type": session_type, "error": str(e)},
+            exc_info=True,
+        )
         raise HTTPException(status_code=500, detail=str(e))
-

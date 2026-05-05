@@ -1,12 +1,14 @@
 """
 Telemetry-related API routes
 """
+import logging
 from fastapi import APIRouter, HTTPException, Query
 from typing import List
 from pydantic import BaseModel
 from backend.services.f1_data import F1DataService
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 class CornerResponse(BaseModel):
@@ -23,9 +25,13 @@ async def get_circuit_corners(
 ):
     """Get corner/turn positions for the circuit"""
     try:
-        corners = F1DataService.get_circuit_corners(year, round, session_type)
-        return corners
+        return F1DataService.get_circuit_corners(year, round, session_type)
     except Exception as e:
+        logger.error(
+            "Failed to fetch circuit corners",
+            extra={"year": year, "round": round, "session_type": session_type, "error": str(e)},
+            exc_info=True,
+        )
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -44,6 +50,11 @@ async def get_track_map(
     except HTTPException:
         raise
     except Exception as e:
+        logger.error(
+            "Failed to fetch track map",
+            extra={"year": year, "round": round, "session_type": session_type, "error": str(e)},
+            exc_info=True,
+        )
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -66,6 +77,14 @@ async def compare_telemetry(
     except HTTPException:
         raise
     except Exception as e:
+        logger.error(
+            "Failed to fetch telemetry comparison",
+            extra={
+                "year": year, "round": round, "session_type": session_type,
+                "driver1": driver1, "driver2": driver2, "error": str(e),
+            },
+            exc_info=True,
+        )
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -85,6 +104,11 @@ async def get_tyre_info(
     except HTTPException:
         raise
     except Exception as e:
+        logger.error(
+            "Failed to fetch tyre info",
+            extra={"year": year, "round": round, "session_type": session_type, "driver": driver, "error": str(e)},
+            exc_info=True,
+        )
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -107,5 +131,12 @@ async def get_corner_analysis(
     except HTTPException:
         raise
     except Exception as e:
+        logger.error(
+            "Failed to fetch corner analysis",
+            extra={
+                "year": year, "round": round, "session_type": session_type,
+                "driver1": driver1, "driver2": driver2, "error": str(e),
+            },
+            exc_info=True,
+        )
         raise HTTPException(status_code=500, detail=str(e))
-

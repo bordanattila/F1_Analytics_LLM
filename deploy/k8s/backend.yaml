@@ -1,0 +1,111 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: f1-analytics-backend
+  namespace: f1-analytics
+  labels:
+    app: f1-analytics-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: f1-analytics-backend
+  template:
+    metadata:
+      labels:
+        app: f1-analytics-backend
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: backend
+          image: docker.io/bordanati/f1-analytics-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          env:
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: f1-analytics-secrets
+                  key: OPENAI_API_KEY
+            - name: LLM_PROVIDER
+              valueFrom:
+                configMapKeyRef:
+                  name: f1-analytics-config
+                  key: LLM_PROVIDER
+            - name: OPENAI_MODEL
+              valueFrom:
+                configMapKeyRef:
+                  name: f1-analytics-config
+                  key: OPENAI_MODEL
+            - name: CORS_ORIGINS
+              valueFrom:
+                configMapKeyRef:
+                  name: f1-analytics-config
+                  key: CORS_ORIGINS
+            - name: FASTF1_CACHE
+              valueFrom:
+                configMapKeyRef:
+                  name: f1-analytics-config
+                  key: FASTF1_CACHE
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          volumeMounts:
+            - name: fastf1-cache
+              mountPath: /tmp/fastf1_cache
+      volumes:
+        - name: fastf1-cache
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: f1-analytics-backend
+  namespace: f1-analytics
+spec:
+  selector:
+    app: f1-analytics-backend
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: f1-analytics-backend
+  namespace: f1-analytics
+spec:
+  host: f1-analytics-api.apps.<cluster-domain>
+  to:
+    kind: Service
+    name: f1-analytics-backend
+  port:
+    targetPort: 8000
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

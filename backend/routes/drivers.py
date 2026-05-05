@@ -1,12 +1,14 @@
 """
 Driver-related API routes
 """
+import logging
 from fastapi import APIRouter, HTTPException, Query
 from typing import List, Optional
 from pydantic import BaseModel
 from backend.services.f1_data import F1DataService
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 class DriverResponse(BaseModel):
@@ -53,9 +55,13 @@ async def get_drivers(
 ):
     """Get all drivers from a session"""
     try:
-        drivers = F1DataService.get_drivers(year, round, session_type)
-        return drivers
+        return F1DataService.get_drivers(year, round, session_type)
     except Exception as e:
+        logger.error(
+            "Failed to fetch drivers",
+            extra={"year": year, "round": round, "session_type": session_type, "error": str(e)},
+            exc_info=True,
+        )
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -75,6 +81,11 @@ async def get_driver_fastest_lap(
     except HTTPException:
         raise
     except Exception as e:
+        logger.error(
+            "Failed to fetch fastest lap",
+            extra={"year": year, "round": round, "session_type": session_type, "driver": driver, "error": str(e)},
+            exc_info=True,
+        )
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -94,5 +105,9 @@ async def get_driver_stats(
     except HTTPException:
         raise
     except Exception as e:
+        logger.error(
+            "Failed to fetch driver stats",
+            extra={"year": year, "round": round, "session_type": session_type, "driver": driver, "error": str(e)},
+            exc_info=True,
+        )
         raise HTTPException(status_code=500, detail=str(e))
-

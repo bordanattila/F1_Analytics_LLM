@@ -1,6 +1,7 @@
 """
 LLM Service - LangChain-based chat supporting OpenAI, Ollama, Bedrock, and Mock providers
 """
+import logging
 import os
 from typing import List, Dict, Optional
 from abc import ABC, abstractmethod
@@ -246,11 +247,13 @@ class LLMService:
     """
 
     _provider: Optional[BaseLLMProvider] = None
+    _log = logging.getLogger(__name__)
 
     @classmethod
     def initialize(cls, provider: Optional[str] = None) -> None:
         """Initialize the LLM provider"""
         provider = provider or os.getenv("LLM_PROVIDER", "auto")
+        cls._log.info("Initialising LLM provider", extra={"requested_provider": provider})
 
         if provider == "auto":
             # Priority: OpenAI → Ollama → Bedrock → Mock
@@ -259,10 +262,10 @@ class LLMService:
                     cls._provider = OpenAIProvider(
                         model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
                     )
-                    print(f"LLM: Using {cls._provider.model_name}")
+                    cls._log.info("LLM selected", extra={"provider": cls._provider.model_name})
                     return
                 except Exception as e:
-                    print(f"LLM: OpenAI not available ({e})")
+                    cls._log.warning("OpenAI init failed, trying next", extra={"error": str(e)})
 
             if OLLAMA_AVAILABLE:
                 try:
@@ -270,44 +273,43 @@ class LLMService:
                         model=os.getenv("OLLAMA_MODEL", "llama3.1"),
                         base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
                     )
-                    print(f"LLM: Using {cls._provider.model_name}")
+                    cls._log.info("LLM selected", extra={"provider": cls._provider.model_name})
                     return
                 except Exception as e:
-                    print(f"LLM: Ollama not available ({e})")
+                    cls._log.warning("Ollama init failed, trying next", extra={"error": str(e)})
 
             if BEDROCK_AVAILABLE and os.getenv("AWS_ACCESS_KEY_ID"):
                 try:
                     cls._provider = BedrockMixtralProvider()
-                    print(f"LLM: Using {cls._provider.model_name}")
+                    cls._log.info("LLM selected", extra={"provider": cls._provider.model_name})
                     return
                 except Exception as e:
-                    print(f"LLM: Bedrock not available ({e})")
+                    cls._log.warning("Bedrock init failed, falling back to mock", extra={"error": str(e)})
 
             cls._provider = MockProvider()
-            print(f"LLM: Using {cls._provider.model_name}")
+            cls._log.warning("No real LLM available — using mock provider")
 
         elif provider == "openai":
-            cls._provider = OpenAIProvider(
-                model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
-            )
-            print(f"LLM: Using {cls._provider.model_name}")
+            cls._provider = OpenAIProvider(model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"))
+            cls._log.info("LLM selected", extra={"provider": cls._provider.model_name})
 
         elif provider == "ollama":
             cls._provider = OllamaProvider(
                 model=os.getenv("OLLAMA_MODEL", "llama3.1"),
                 base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
             )
-            print(f"LLM: Using {cls._provider.model_name}")
+            cls._log.info("LLM selected", extra={"provider": cls._provider.model_name})
 
         elif provider == "bedrock":
             cls._provider = BedrockMixtralProvider()
-            print(f"LLM: Using {cls._provider.model_name}")
+            cls._log.info("LLM selected", extra={"provider": cls._provider.model_name})
 
         elif provider == "mock":
             cls._provider = MockProvider()
-            print(f"LLM: Using {cls._provider.model_name}")
+            cls._log.info("LLM selected", extra={"provider": cls._provider.model_name})
 
         else:
+            cls._log.error("Unknown LLM provider requested", extra={"provider": provider})
             raise ValueError(f"Unknown provider: {provider}")
     
     @classmethod
