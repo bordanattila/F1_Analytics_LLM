@@ -1,0 +1,6 @@
+[tool.pytest.ini_options]
+# Make `backend.*`, `data.*`, `llm.*` importable when running pytest
+# from the project root.
+pythonpath = ["."]
+testpaths = ["backend/tests"]
+addopts = ["-v", "--tb=short"]
