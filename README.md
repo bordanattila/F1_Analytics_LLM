@@ -172,6 +172,19 @@ python -m data.processed.processor --year 2024 --round 14 --session Q
 - **Frontend**: React 18, TypeScript, Recharts, Axios
 - **Styling**: Custom CSS with F1-inspired dark theme
 
+## Continuous Integration
+
+This project uses GitHub Actions to run automated checks on every push and pull request.
+
+The CI pipeline currently runs:
+
+- Backend tests with pytest
+- Backend coverage reporting
+- Frontend lint checks
+- Frontend production build
+
+External dependencies such as FastF1 data loading and LLM calls are mocked in tests so CI remains fast, deterministic, and safe to run without API keys.
+
 ## Future Enhancements
 
 - [ ] Develop agents to enhance response (braking, cornering, tyre, etc.)
