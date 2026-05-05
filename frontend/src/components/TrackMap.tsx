@@ -128,7 +128,7 @@ export function TrackMap({ trackData, highlightedCorner, onCornerHover, cornerAn
   
     // Helpers for circular track slicing
     const circularMid = (a: number, b: number) => {
-      let aa = a;
+      const aa = a;
       let bb = b;
       if (bb < aa) bb += totalPoints; // unwrap
       return Math.floor((aa + bb) / 2) % totalPoints;

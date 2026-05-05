@@ -20,9 +20,20 @@ interface Props {
   selectedCorner?: CornerAnalysisData | null;
 }
 
+interface AxisTickProps {
+  x?: number;
+  y?: number;
+  payload?: { value: number };
+}
+
+interface TurnTickProps extends AxisTickProps {
+  corners: Corner[];
+}
+
 // Custom tick for turn labels
-const TurnTick = ({ x, y, payload, corners }: any) => {
-  const corner = corners.find((c: Corner) => c.distance === payload.value);
+const TurnTick = ({ x, y, payload, corners }: TurnTickProps) => {
+  if (!payload) return null;
+  const corner = corners.find((c) => c.distance === payload.value);
   if (!corner) return null;
   
   return (
@@ -114,7 +125,7 @@ export function InputsChart({ data, driver1, driver2, corners, selectedCorner }:
     domain: [0, maxDistance],
     stroke: "#666",
     ticks: cornerTicks,
-    tick: (props: any) => <TurnTick {...props} corners={validCorners} />,
+    tick: (props: AxisTickProps) => <TurnTick {...props} corners={validCorners} />,
     tickLine: { stroke: '#e10600' },
     axisLine: { stroke: '#444' },
   };

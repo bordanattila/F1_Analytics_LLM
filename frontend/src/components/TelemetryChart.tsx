@@ -23,9 +23,28 @@ interface Props {
   corners: Corner[];
 }
 
+interface AxisTickProps {
+  x?: number;
+  y?: number;
+  payload?: { value: number };
+}
+
+interface TurnTickProps extends AxisTickProps {
+  corners: Corner[];
+}
+
+interface BarShapeProps {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  payload?: { delta: number };
+}
+
 // Custom tick component that renders turn labels
-const TurnTick = ({ x, y, payload, corners }: any) => {
-  const corner = corners.find((c: Corner) => c.distance === payload.value);
+const TurnTick = ({ x, y, payload, corners }: TurnTickProps) => {
+  if (!payload) return null;
+  const corner = corners.find((c) => c.distance === payload.value);
   if (!corner) return null;
 
   return (
@@ -108,7 +127,7 @@ export function TelemetryChart({ data, driver1, driver2, corners }: Props) {
     domain: [0, maxDistance],
     stroke: "#666",
     ticks: cornerTicks,
-    tick: (props: any) => <TurnTick {...props} corners={validCorners} />,
+    tick: (props: AxisTickProps) => <TurnTick {...props} corners={validCorners} />,
     tickLine: { stroke: '#e10600' },
     axisLine: { stroke: '#444' },
   };
@@ -153,13 +172,14 @@ export function TelemetryChart({ data, driver1, driver2, corners }: Props) {
               dataKey="delta"
               fill="#666"
               name="Speed Δ"
-              shape={(props: any) => {
-                const { x, y, width, height, payload } = props;
-                const fill = payload.delta > 0 ? '#00ff00' : '#ff4444';
+              shape={(props: unknown) => {
+                const { x = 0, y = 0, width = 0, height = 0, payload } = props as BarShapeProps;
+                const delta = payload?.delta ?? 0;
+                const fill = delta > 0 ? '#00ff00' : '#ff4444';
                 return (
                   <rect
                     x={x}
-                    y={payload.delta > 0 ? y : y - Math.abs(height)}
+                    y={delta > 0 ? y : y - Math.abs(height)}
                     width={width}
                     height={Math.abs(height)}
                     fill={fill}

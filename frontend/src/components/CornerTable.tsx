@@ -15,6 +15,35 @@ interface Props {
 type SortKey = 'corner' | 'delta_time' | 'min_speed' | 'coast_time';
 type SortDir = 'asc' | 'desc';
 
+interface SortIconProps {
+  columnKey: SortKey;
+  activeKey: SortKey;
+  dir: SortDir;
+}
+
+function SortIcon({ columnKey, activeKey, dir }: SortIconProps) {
+  if (activeKey !== columnKey) return null;
+  return dir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />;
+}
+
+interface DeltaBarProps {
+  delta: number;
+  maxDelta: number;
+}
+
+function DeltaBar({ delta, maxDelta }: DeltaBarProps) {
+  const barWidth = Math.min((Math.abs(delta) / maxDelta) * 100, 100);
+  const isGain = delta < 0;
+  return (
+    <div className="delta-bar-container">
+      <div
+        className={`delta-bar ${isGain ? 'gain' : 'loss'}`}
+        style={{ width: `${barWidth}%` }}
+      />
+    </div>
+  );
+}
+
 export function CornerTable({ corners, driver1, driver2, selectedCorner, onCornerSelect }: Props) {
   const [sortKey, setSortKey] = useState<SortKey>('corner');
   const [sortDir, setSortDir] = useState<SortDir>('asc');
@@ -74,29 +103,9 @@ export function CornerTable({ corners, driver1, driver2, selectedCorner, onCorne
     onCornerSelect(selectedCorner === cornerNum ? null : cornerNum);
   };
 
-  const SortIcon = ({ columnKey }: { columnKey: SortKey }) => {
-    if (sortKey !== columnKey) return null;
-    return sortDir === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />;
-  };
-
   const formatDelta = (delta: number) => {
     const sign = delta >= 0 ? '+' : '';
     return `${sign}${delta.toFixed(3)}s`;
-  };
-
-  // Delta bar component
-  const DeltaBar = ({ delta }: { delta: number }) => {
-    const barWidth = Math.min(Math.abs(delta) / maxDelta * 100, 100);
-    const isGain = delta < 0; // Negative = driver1 faster = gain
-    
-    return (
-      <div className="delta-bar-container">
-        <div 
-          className={`delta-bar ${isGain ? 'gain' : 'loss'}`}
-          style={{ width: `${barWidth}%` }}
-        />
-      </div>
-    );
   };
 
   return (
@@ -115,20 +124,20 @@ export function CornerTable({ corners, driver1, driver2, selectedCorner, onCorne
             <thead>
               <tr>
                 <th onClick={() => handleSort('corner')} className="sortable sticky-col col-corner">
-                  Corner <SortIcon columnKey="corner" />
+                  Corner <SortIcon columnKey="corner" activeKey={sortKey} dir={sortDir} />
                 </th>
                 <th onClick={() => handleSort('delta_time')} className="sortable sticky-col col-delta">
-                  Δt <SortIcon columnKey="delta_time" />
+                  Δt <SortIcon columnKey="delta_time" activeKey={sortKey} dir={sortDir} />
                 </th>
                 <th className="hide-compact">Entry</th>
                 <th onClick={() => handleSort('min_speed')} className="sortable">
-                  Min V <SortIcon columnKey="min_speed" />
+                  Min V <SortIcon columnKey="min_speed" activeKey={sortKey} dir={sortDir} />
                 </th>
                 <th>Exit</th>
                 <th>Brake</th>
                 <th>Throttle</th>
                 <th onClick={() => handleSort('coast_time')} className="sortable">
-                  Coast <SortIcon columnKey="coast_time" />
+                  Coast <SortIcon columnKey="coast_time" activeKey={sortKey} dir={sortDir} />
                 </th>
               </tr>
             </thead>
@@ -155,7 +164,7 @@ export function CornerTable({ corners, driver1, driver2, selectedCorner, onCorne
                       <td className={`delta-cell sticky-col col-delta ${deltaClass}`}>
                         <div className="delta-content">
                           <span className="delta-value">{formatDelta(corner.delta_time)}</span>
-                          <DeltaBar delta={corner.delta_time} />
+                          <DeltaBar delta={corner.delta_time} maxDelta={maxDelta} />
                         </div>
                       </td>
                       <td className="speed-cell hide-compact">

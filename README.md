@@ -7,7 +7,7 @@ A Formula 1 qualifying analysis dashboard powered by FastF1, with a FastAPI back
 ![React](https://img.shields.io/badge/React-18+-blue.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-blue.svg)
 
-![Tests](https://github.com/bordanattila/F1_Analytics/actions/workflows/test.yml/badge.svg)
+![Tests](https://github.com/bordanattila/F1_Analytics_LLM/actions/workflows/test.yml/badge.svg)
 
 ![Dashboard](./assets/dashboard1.png)  
 ![Dashboard](./assets/dashboard3.png)
